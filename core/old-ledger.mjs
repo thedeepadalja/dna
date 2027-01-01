@@ -17,7 +17,11 @@
  *   - the old file is inside the repository, no name on its way is a link (`projectWriteProblem`,
  *     core/safe-write.mjs: the rule every dna write follows, asked here of a read), nothing is in the
  *     git directory, and it is a regular file — anything else is named and nothing is copied;
- *   - each line goes through the reader every ledger read uses (`readJsonlTolerant`, core/lint.mjs:
+ *   - it is opened once, never through a link and never waiting on a FIFO, and everything else is asked
+ *     of that open descriptor (`readOldLedger`): a regular file, with one name only (a hard link can be
+ *     `.git/hooks/pre-commit` under another name), within `MAX_OLD_LEDGER_BYTES`. The bytes come from
+ *     the same descriptor, and the path is checked again once it is open and must still name that file;
+ *   - each line goes through the parser every ledger read uses (`parseJsonlTolerant`, core/lint.mjs:
  *     one JSON object with a string "type" per line); a line that is not one is named and not copied,
  *     and each copied decision is written as `JSON.stringify` of what was parsed (one line, data
  *     only: a ledger is never run, and nothing in it is passed to a shell);
@@ -34,7 +38,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { IGNORED_LEDGER_KEYS, readJsonlTolerant, resolveLedgerPath, ledgerLabel, appendLinesChunked, loadConfig, writeErrorDetail } from './lint.mjs'
+import { IGNORED_LEDGER_KEYS, readJsonlTolerant, parseJsonlTolerant, resolveLedgerPath, ledgerLabel, appendLinesChunked, loadConfig, writeErrorDetail } from './lint.mjs'
 import { projectWriteProblem, IN_GIT_DIR, makeDirFor, writeFailureText } from './safe-write.mjs'
 import { repoTop, escapeName, projectName } from './safe-read.mjs'
 
@@ -55,6 +59,46 @@ export function oldLedgerProblem(root, abs) {
   try { st = fs.lstatSync(abs) } catch { return null }
   if (!st.isFile()) return `is ${st.isDirectory() ? 'a directory' : 'not a regular file'} — not read`
   return null
+}
+
+/** The most bytes dna reads from an old ledger (10 MiB: tens of thousands of decisions). */
+export const MAX_OLD_LEDGER_BYTES = 10 * 1024 * 1024
+const OVER_CAP = `over the ${MAX_OLD_LEDGER_BYTES / (1024 * 1024)} MiB dna reads from an old ledger, so it is not read`
+
+/** What the open descriptor `st` says is wrong with an old ledger (a phrase), or null. */
+function openedProblem(st) {
+  if (!st.isFile()) return `is ${st.isDirectory() ? 'a directory' : 'not a regular file'}, so it is not read`
+  // (Windows: the link count of some file systems is not one to rely on)
+  if (process.platform !== 'win32' && st.nlink > 1) return `is a hard link (${st.nlink} names for one file), and the other name could be any file, one in .git included`
+  if (st.size > MAX_OLD_LEDGER_BYTES) return `is ${st.size} bytes, ${OVER_CAP}`
+  return null
+}
+
+/** The old ledger at `abs`, opened once: `{ text }`, or `{ problem }` (a phrase). Throws the system
+ *  error of a file that cannot be opened or read. */
+function readOldLedger(root, abs) {
+  const problem = oldLedgerProblem(root, abs)
+  if (problem) return { problem }
+  let fd
+  // O_NOFOLLOW: a link put there since is not followed; O_NONBLOCK: a FIFO put there since is not waited on
+  try { fd = fs.openSync(abs, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0) | (fs.constants.O_NONBLOCK ?? 0)) } catch (e) {
+    if (e.code === 'ELOOP') return { problem: 'is a link, so it is not read' }
+    throw e
+  }
+  try {
+    const st = fs.fstatSync(fd)
+    // asked again now that it is open: a directory on the way swapped for a link is seen here
+    const bad = openedProblem(st) ?? oldLedgerProblem(root, abs)
+    if (bad) return { problem: bad }
+    // and swapped back before that: the path then names another file than the one opened
+    const at = fs.lstatSync(abs)
+    if (at.dev !== st.dev || at.ino !== st.ino) return { problem: 'changed while dna opened it, so it is not read' }
+    const buf = Buffer.alloc(st.size + 1) // one byte more than it said, to see it grow
+    let n = 0
+    for (let r; n < buf.length && (r = fs.readSync(fd, buf, n, buf.length - n, null)) > 0;) n += r
+    if (n > st.size) return { problem: 'grew while dna read it, so it is not read' }
+    return { text: buf.toString('utf8', 0, n) }
+  } finally { fs.closeSync(fd) }
 }
 
 /**
@@ -80,10 +124,10 @@ export function oldLedgerOf(root, cfg) {
   const file = escapeName(projectName(root, abs))
   const target = ledgerLabel(root, cfg, activeAbs).split(path.sep).join('/')
   const base = { key: pick.key, value: pick.value, file, abs, target, targetAbs: activeAbs }
-  const problem = oldLedgerProblem(root, abs)
-  if (problem) return { ...base, problem }
-  let old
-  try { old = readJsonlTolerant(abs, { withLines: true }) } catch (e) { return { ...base, problem: `could not be read (${writeErrorDetail(root, e)})` } }
+  let got
+  try { got = readOldLedger(root, abs) } catch (e) { return { ...base, problem: `could not be read (${writeErrorDetail(root, e)})` } }
+  if (got.problem) return { ...base, problem: got.problem }
+  const old = parseJsonlTolerant(got.text, { withLines: true })
   let have = null
   try { have = new Set(readJsonlTolerant(activeAbs).entries.map(keyOf)) } catch { /* named by the copy */ }
   const missing = have ? old.entries.filter((d) => !have.has(keyOf(d))) : old.entries

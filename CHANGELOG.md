@@ -2,6 +2,13 @@
 
 Dates are npm publish dates (UTC) for `@calibrate-ds/dna`. A version marked `not published` was never put on npm under this name (or not yet): its date is when it was merged, and its changes first ship in the next version that is published.
 
+## Unreleased
+
+**Old-ledger reads refuse hard links and oversized files, and releases are started by hand only (#1)**
+- **Old ledger.** `dna doctor` and `dna ledger copy` open the decisions file a config's old `ledgerDir` or `decisionsFile` names once, and check and read that one open file. A hard link (for example to `.git/hooks/pre-commit`), a file over 10 MiB, and a file swapped for a link or a FIFO between the check and the read are refused and named. Nothing of them is read or copied. An ordinary old ledger is copied as before.
+- **Publish workflow.** `publish.yml` runs only when a maintainer starts it and types the version. Pushing a release tag no longer starts a second publish run that fails.
+- **Tests.** `test/repo-local-packages.test.mjs` prints a named skip when `yarn` is not installed, where it crashed before.
+
 ## 0.2.46 — 2027-01-01
 **Licensed under MIT, ships its own TypeScript 5 for TypeScript 7 and plain JavaScript projects, resolves declared CSS length variables, reports built-in size classes on closed type axes, preserves scoped allows on refresh, and catches exact thin-wrapper copies again.**
 
