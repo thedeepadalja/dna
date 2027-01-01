@@ -1,0 +1,11 @@
+:root {
+  --c-brand: #0a5cff;
+  --c-ink: #111111;
+  --c-paper: #ffffff;
+  --space-4: 16px;
+}
+body {
+  color: #111111;
+  background: #ffffff;
+  padding: 16px;
+}

@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "about": "Not scored (issue #517: the Reviewer grades these 4 as reviewer labels in labels.json, origin dub-conflict). The 0.2.30 test graded the same finding twice under two slugs for one repo (dubinc__dub.link and dubinc__dub); the two verdicts differ. labels.json keeps the dubinc__dub one; this is the dubinc__dub.link-origin copy, verdict unchanged, renamed to dubinc__dub. To settle one, add a source \"founder\" label to labels.json.",
+ "labels": [
+  {
+   "slug": "dubinc__dub",
+   "file": "ui/shared/callout.tsx",
+   "line": 52,
+   "rule": "prefer-token-class",
+   "valueKey": null,
+   "verdict": "unclear",
+   "reason": "Tailwind 3 has no 10px radius; 'radius-10' is only an observed value. It could be a one-off, but it is not a token class",
+   "source": "ai"
+  },
+  {
+   "slug": "dubinc__dub",
+   "file": "ui/workspaces/slack-support-settings-card.tsx",
+   "line": 56,
+   "rule": "prefer-token-class",
+   "valueKey": null,
+   "verdict": "intentional",
+   "reason": "A decorative brand gradient (violet-50 to pink). The suggested 'blue-light-2' is an observed literal with the wrong hue name, not a design token",
+   "source": "ai"
+  },
+  {
+   "slug": "dubinc__dub",
+   "file": "ui/workspaces/slack-support-settings-card.tsx",
+   "line": 61,
+   "rule": "prefer-token-class",
+   "valueKey": null,
+   "verdict": "intentional",
+   "reason": "A decorative blurred glow; 'indigo-light' is a misnamed purple-200 observed literal",
+   "source": "ai"
+  },
+  {
+   "slug": "dubinc__dub",
+   "file": "ui/placeholders/feature-graphics/domains.tsx",
+   "line": 54,
+   "rule": "prefer-token-class",
+   "valueKey": null,
+   "verdict": "false_positive",
+   "reason": "No 3.2px spacing step exists; dna treats an observed value as a scale step. This is a placeholder illustration",
+   "source": "ai"
+  }
+ ]
+}

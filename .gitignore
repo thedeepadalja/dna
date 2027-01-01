@@ -1,0 +1,9 @@
+node_modules/
+.dna/
+*.log
+.DS_Store
+package.json.pack-backup
+check-generic.config.json
+.claude/project-board.local.md
+test/corpus/corpus.local.json
+!test/corpus/canaries/*/.dna/

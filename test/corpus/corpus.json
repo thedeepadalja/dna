@@ -1,0 +1,2175 @@
+{
+ "$comment": "Pinned public repos for npm run corpus (test/corpus/README.md). Each entry: slug, url (https), sha (40 hex), subdir, category, stack, slice (react-ts or other, #585) and cssInJs (true on a react-ts repo styled with CSS-in-JS, #585); optional dropDependencies ([{ name, why }], dropped from the scratch copy before an npm install, #604).",
+ "repos": [
+  {
+   "slug": "vercel__chatbot",
+   "url": "https://github.com/vercel/chatbot",
+   "sha": "c2f8235e1f3ea903ad8b7f61447c4f74164b5c58",
+   "subdir": ".",
+   "category": "tw4-shadcn",
+   "stack": "Next.js 16 + React 19 + Tailwind 4 (@tailwindcss/postcss) + shadcn (cva, tailwindcss-animate)",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "shadcn-ui__ui",
+   "url": "https://github.com/shadcn-ui/ui",
+   "sha": "96da9cc7f1aa10580a3741664e2a77c721206c00",
+   "subdir": "apps/v4",
+   "category": "tw4-shadcn",
+   "stack": "pnpm + Turborepo monorepo + Next.js 16 + React 19 + Tailwind 4 + registry of design-system components + fumadocs",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "nextjs__saas-starter",
+   "url": "https://github.com/nextjs/saas-starter",
+   "sha": "6e33e58b1e553a41fe22e6b941a7229a002de361",
+   "subdir": ".",
+   "category": "tw4-shadcn",
+   "stack": "Next.js 15 canary + React 19 + Tailwind 4.1 + shadcn (cva, tw-animate-css)",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "Kiranism__next-shadcn-dashboard-starter",
+   "url": "https://github.com/Kiranism/next-shadcn-dashboard-starter",
+   "sha": "9084ffd954d24591d9b1d279c4b18e119b02b34e",
+   "subdir": ".",
+   "category": "tw4-shadcn",
+   "stack": "Next.js 16 + React 19 + Tailwind 4 + shadcn + tw-animate-css",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "satnaing__shadcn-admin",
+   "url": "https://github.com/satnaing/shadcn-admin",
+   "sha": "e16c87f213a5ba5e45964e9b67c792105ec74d26",
+   "subdir": ".",
+   "category": "tw4-shadcn",
+   "stack": "Vite 8 + React 19 + Tailwind 4 (@tailwindcss/vite) + shadcn + tw-animate-css",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "arhamkhnz__next-shadcn-admin-dashboard",
+   "url": "https://github.com/arhamkhnz/next-shadcn-admin-dashboard",
+   "sha": "89f28da674fb847592f46573c8ac6d5ea37e5eb3",
+   "subdir": ".",
+   "category": "tw4-shadcn",
+   "stack": "Next.js 16 + React 19 + Tailwind 4 + shadcn 4 + tw-animate-css",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "shadcn-ui__taxonomy",
+   "url": "https://github.com/shadcn-ui/taxonomy",
+   "sha": "298a8857c7128a0d121e7f699dfd729f23b3966d",
+   "subdir": ".",
+   "category": "tw3-shadcn",
+   "stack": "Next.js 13.3 canary + React 18 + Tailwind 3.3 + shadcn CSS variables + tailwindcss-animate",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "papermark__papermark",
+   "url": "https://github.com/papermark/papermark",
+   "sha": "ed19717ec02a1ac79aecf5569159aa9d2d869312",
+   "subdir": ".",
+   "category": "tw3-shadcn",
+   "stack": "Next.js 14 (pages+app) + React 18 + Tailwind 3.4 + shadcn (cva, tailwindcss-animate)",
+   "slice": "react-ts",
+   "dropDependencies": [
+    {
+     "name": "xlsx",
+     "why": "#604: SheetJS, a spreadsheet library (not styling), published only as a tarball on cdn.sheetjs.com, a host the runner does not fetch from"
+    }
+   ]
+  },
+  {
+   "slug": "documenso__documenso",
+   "url": "https://github.com/documenso/documenso",
+   "sha": "aef13b8dd3101aaa51e5e9dd6f03a476f4b921d6",
+   "subdir": "apps/remix",
+   "category": "tw3-shadcn",
+   "stack": "Remix/React Router on Vite 7 + React 19 + Tailwind 3.4 + shadcn-style CSS vars",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "dubinc__dub",
+   "url": "https://github.com/dubinc/dub",
+   "sha": "6b463b4bdd9ed2fd9aa416f67b5b77d317b1471e",
+   "subdir": "apps/web",
+   "category": "tw3-shadcn",
+   "stack": "Next.js 15 + React 19 + Tailwind 3.4 + custom @dub/ui/tailwind preset (shadcn-like CSS vars)",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "eryngordon__quiz-lead-magnet-maker",
+   "url": "https://github.com/eryngordon/quiz-lead-magnet-maker",
+   "sha": "ee2cdcfbe4dc89da22aee66434bd8d257429eb65",
+   "subdir": ".",
+   "category": "ai-builder",
+   "stack": "Lovable export: Vite 5 + React 18 + Tailwind 3.4 + shadcn (lovable-tagger)",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "yenom4__Kairos-website",
+   "url": "https://github.com/yenom4/Kairos-website",
+   "sha": "6e4053e26491c68eb988bcfc28e3a9c7c453ce03",
+   "subdir": ".",
+   "category": "ai-builder",
+   "stack": "Lovable export: Vite 5 + React 18 + Tailwind 3.4 + shadcn (lovable-tagger)",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "thefixer3x__sync-plan-flow",
+   "url": "https://github.com/thefixer3x/sync-plan-flow",
+   "sha": "b42df2b4950641cc66823d711efa93be6c7840cb",
+   "subdir": ".",
+   "category": "ai-builder",
+   "stack": "Lovable export: Vite 8 + React 18 + Tailwind 3.4 + shadcn (lovable-tagger)",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "prajwal07-pro__study-zen-vision-main",
+   "url": "https://github.com/prajwal07-pro/study-zen-vision-main",
+   "sha": "c2f2ef1cc050c75542dc205a402216543aa3cb3d",
+   "subdir": ".",
+   "category": "ai-builder",
+   "stack": "Lovable/AI-builder style: Vite 5 + React 18 + Tailwind 3.4 + shadcn",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "Ramadan82__bluvill-connect-hub",
+   "url": "https://github.com/Ramadan82/bluvill-connect-hub",
+   "sha": "a3aa757f6e9a9542d3fe2373600be8adf135d646",
+   "subdir": ".",
+   "category": "ai-builder",
+   "stack": "Lovable export: Vite 5 + React 18 + Tailwind 3.4 + shadcn (lovable-tagger, tailwindcss-animate)",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "calcom__cal.diy",
+   "url": "https://github.com/calcom/cal.diy",
+   "sha": "91eefbf9f460bac7d69327fea4d9560295390e0a",
+   "subdir": "apps/web",
+   "category": "tw-product",
+   "stack": "Next.js 16 + React 18 + Tailwind 4.1 (@tailwindcss/postcss), internal packages/ui",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "formbricks__formbricks",
+   "url": "https://github.com/formbricks/formbricks",
+   "sha": "ffbdb72b36415aa07cf46c9c8b1865ade35f7e97",
+   "subdir": "apps/web",
+   "category": "tw-product",
+   "stack": "Next.js 16 + React 19 + Tailwind 4.3 (pnpm catalog) + cva + tailwindcss-animate",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "makeplane__plane",
+   "url": "https://github.com/makeplane/plane",
+   "sha": "a9e70360c5bc5b1beb5f70fe4c2fa765743147ec",
+   "subdir": "apps/web",
+   "category": "tw-product",
+   "stack": "React Router on Vite 7 + React + Tailwind 4.3 (@tailwindcss/vite) pnpm catalog",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "langfuse__langfuse",
+   "url": "https://github.com/langfuse/langfuse",
+   "sha": "7e5c843908b3b49bb3d98e4137b1a37fae6a15b0",
+   "subdir": "web",
+   "category": "tw-product",
+   "stack": "Next.js 16 + React 19 + Tailwind 4.2 (@tailwindcss/postcss) + shadcn-style (cva, tailwindcss-animate)",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "mickasmt__next-saas-stripe-starter",
+   "url": "https://github.com/mickasmt/next-saas-stripe-starter",
+   "sha": "c6df229ae73c207e87356d5e592779c511a9b56d",
+   "subdir": ".",
+   "category": "tw-product",
+   "stack": "Next.js 16 + Tailwind 4 + shadcn (spare extra for tw4)",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "codedthemes__berry-free-react-admin-template",
+   "url": "https://github.com/codedthemes/berry-free-react-admin-template",
+   "sha": "c5709e34ceb162eb2b46ad55f16464aa8b0794b3",
+   "subdir": "vite",
+   "category": "react-other-styling",
+   "stack": "React 19 + Vite 7 + MUI 7 (Emotion) + sass",
+   "slice": "react-ts",
+   "cssInJs": true
+  },
+  {
+   "slug": "agustinusnathaniel__nextarter-chakra",
+   "url": "https://github.com/agustinusnathaniel/nextarter-chakra",
+   "sha": "6227cf6f9d76f0c9bd027cc9658bd3664534b5cf",
+   "subdir": ".",
+   "category": "react-other-styling",
+   "stack": "Next.js 16 + React 19 + Chakra UI v3 + Emotion",
+   "slice": "react-ts",
+   "cssInJs": true
+  },
+  {
+   "slug": "diced__zipline",
+   "url": "https://github.com/diced/zipline",
+   "sha": "614358e031ba5a2fb983f6fe608f464e4f71d2fd",
+   "subdir": ".",
+   "category": "react-other-styling",
+   "stack": "React 19 + Vite 8 + Mantine 9 + sass (PostCSS mantine preset)",
+   "slice": "react-ts",
+   "cssInJs": true
+  },
+  {
+   "slug": "styled-components__styled-components-website",
+   "url": "https://github.com/styled-components/styled-components-website",
+   "sha": "e893ef4e3fa495ebb88f123b5c5bdf0f142002b4",
+   "subdir": ".",
+   "category": "react-other-styling",
+   "stack": "Next.js 16 + React 19 + styled-components 7 (prerelease) + MDX",
+   "slice": "react-ts",
+   "cssInJs": true
+  },
+  {
+   "slug": "umami-software__umami",
+   "url": "https://github.com/umami-software/umami",
+   "sha": "559e3c607c23d2c72d9bd4f6481bda428255323c",
+   "subdir": ".",
+   "category": "react-other-styling",
+   "stack": "Next.js 16 + React 19 + CSS Modules (+ internal react-basics-style components)",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "seek-oss__braid-design-system",
+   "url": "https://github.com/seek-oss/braid-design-system",
+   "sha": "ef9cf6bf14595e133b3cc37c098d058beaf7d202",
+   "subdir": "site",
+   "category": "react-other-styling",
+   "stack": "React 19 + Vite 8 + react-router 7 + vanilla-extract (Braid design system docs site)",
+   "slice": "react-ts",
+   "cssInJs": true
+  },
+  {
+   "slug": "chakra-ui__park-ui",
+   "url": "https://github.com/chakra-ui/park-ui",
+   "sha": "102769cc91a9d36753dbc5893c74b7954b495efe",
+   "subdir": "website",
+   "category": "react-other-styling",
+   "stack": "Next.js 16 + React 19 + Panda CSS + Ark UI",
+   "slice": "react-ts",
+   "cssInJs": true
+  },
+  {
+   "slug": "elk-zone__elk",
+   "url": "https://github.com/elk-zone/elk",
+   "sha": "3405d745d857cc8f3d16b472f975b581375ad73a",
+   "subdir": ".",
+   "category": "other-frameworks",
+   "stack": "Nuxt 4 + Vue 3 + Vite 7 + UnoCSS",
+   "slice": "other"
+  },
+  {
+   "slug": "sveltejs__svelte.dev",
+   "url": "https://github.com/sveltejs/svelte.dev",
+   "sha": "cf3c8ca837642b56deaf892c170926946af8ab71",
+   "subdir": "apps/svelte.dev",
+   "category": "other-frameworks",
+   "stack": "SvelteKit + Svelte (catalog versions) + Vite, plain CSS and custom properties",
+   "slice": "other"
+  },
+  {
+   "slug": "realworld-apps__angular-realworld-example-app",
+   "url": "https://github.com/realworld-apps/angular-realworld-example-app",
+   "sha": "dd99ed2cf39c805d719f943c5d7061a5683d98a8",
+   "subdir": ".",
+   "category": "other-frameworks",
+   "stack": "Angular 21 (standalone components) + plain CSS and Bootstrap-like theme",
+   "slice": "other"
+  },
+  {
+   "slug": "solidjs__solid-site",
+   "url": "https://github.com/solidjs/solid-site",
+   "sha": "e7b40ef162004710122906366a0ddb3fa2c2da10",
+   "subdir": ".",
+   "category": "other-frameworks",
+   "stack": "SolidJS 1.9 + Vite 7 + Tailwind 3 + PostCSS",
+   "slice": "other"
+  },
+  {
+   "slug": "QwikDev__qwik",
+   "url": "https://github.com/QwikDev/qwik",
+   "sha": "e180b474ee14888d87a9208aab4964dbb1fab3e0",
+   "subdir": "packages/docs",
+   "category": "other-frameworks",
+   "stack": "Qwik (@qwik.dev/core + router) + Vite 8 + Tailwind 4",
+   "slice": "other"
+  },
+  {
+   "slug": "remix-run__remix-website",
+   "url": "https://github.com/remix-run/remix-website",
+   "sha": "2adde9c2ab98764bb6fba447ee1ea1f867b4ba59",
+   "subdir": ".",
+   "category": "other-frameworks",
+   "stack": "Remix 3 (@remix-run/ui, not React) + server.ts + plain CSS; no Tailwind found in package.json",
+   "slice": "other"
+  },
+  {
+   "slug": "t3-oss__create-t3-turbo",
+   "url": "https://github.com/t3-oss/create-t3-turbo",
+   "sha": "8f945b7bb3bfb3ca8358d48b1ff0214079bc11ee",
+   "subdir": "apps/nextjs",
+   "category": "monorepo-ds",
+   "stack": "Turborepo + Next.js 16 + React 19 + Tailwind 4 + shadcn-style packages/ui (+ Expo and tRPC)",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "twentyhq__twenty",
+   "url": "https://github.com/twentyhq/twenty",
+   "sha": "aa9ec37f20f741b795ada8e076aaa1c498045a18",
+   "subdir": "packages/twenty-front",
+   "category": "monorepo-ds",
+   "stack": "Nx + yarn monorepo + React 19 + Vite + Linaria (zero-runtime CSS-in-JS) + internal twenty-ui design system",
+   "slice": "react-ts",
+   "cssInJs": true
+  },
+  {
+   "slug": "withastro__astro.build",
+   "url": "https://github.com/withastro/astro.build",
+   "sha": "1408477ac50af8a6c22376777f67b4cbf8e580d7",
+   "subdir": ".",
+   "category": "content-static",
+   "stack": "Astro + Tailwind (tailwind.config.ts), pnpm",
+   "slice": "other"
+  },
+  {
+   "slug": "satnaing__astro-paper",
+   "url": "https://github.com/satnaing/astro-paper",
+   "sha": "35cfa7fbe0b897306d27670d3819e55d5205f3dd",
+   "subdir": ".",
+   "category": "content-static",
+   "stack": "Astro + Tailwind, pnpm (popular blog theme)",
+   "slice": "other"
+  },
+  {
+   "slug": "pnpm__pnpm.io",
+   "url": "https://github.com/pnpm/pnpm.io",
+   "sha": "7aded9fe30ceb31d4302b4189fcac84c958582b0",
+   "subdir": ".",
+   "category": "content-static",
+   "stack": "Docusaurus (React) + CSS, pnpm",
+   "slice": "other"
+  },
+  {
+   "slug": "shuding__nextra",
+   "url": "https://github.com/shuding/nextra",
+   "sha": "d6e80e1dd627b781429a6ee989b15ebba688c8ea",
+   "subdir": "docs",
+   "category": "content-static",
+   "stack": "Next.js app router + Nextra docs theme + Tailwind/PostCSS",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "gohugoio__hugoDocs",
+   "url": "https://github.com/gohugoio/hugoDocs",
+   "sha": "1da4dad14efd5bc0c5650889f185a6fc651b790d",
+   "subdir": ".",
+   "category": "content-static",
+   "stack": "Hugo (Go templates) + Tailwind via package.json, no JS framework",
+   "slice": "other"
+  },
+  {
+   "slug": "daattali__beautiful-jekyll",
+   "url": "https://github.com/daattali/beautiful-jekyll",
+   "sha": "7286eb8478fbd4265a6d2497c2e0f84d9a9326ba",
+   "subdir": ".",
+   "category": "content-static",
+   "stack": "Jekyll (Liquid) + plain CSS + Bootstrap 5, Ruby",
+   "slice": "other"
+  },
+  {
+   "slug": "11ty__docs",
+   "url": "https://github.com/11ty/docs",
+   "sha": "02355fd2a1a27ea4b6e21bb358dd101eb8faf149",
+   "subdir": ".",
+   "category": "content-static",
+   "stack": "Eleventy 3 (Nunjucks/Liquid) + CSS, npm",
+   "slice": "other"
+  },
+  {
+   "slug": "gatsbyjs__gatsby-starter-blog",
+   "url": "https://github.com/gatsbyjs/gatsby-starter-blog",
+   "sha": "d75052245100ae3c98807c5f38c6e7ec68910e74",
+   "subdir": ".",
+   "category": "content-static",
+   "stack": "Gatsby (React) + plain CSS, npm",
+   "slice": "other"
+  },
+  {
+   "slug": "lobsters__lobsters",
+   "url": "https://github.com/lobsters/lobsters",
+   "sha": "5292b40ff8056f6e19cdf8900b4933eba1da6e30",
+   "subdir": ".",
+   "category": "server-rendered",
+   "stack": "Rails + ERB + plain CSS themes (light/dark CSS files)",
+   "slice": "other"
+  },
+  {
+   "slug": "basecamp__once-campfire",
+   "url": "https://github.com/basecamp/once-campfire",
+   "sha": "ca9b963961abcffed8256029afd75f32ecfdea81",
+   "subdir": ".",
+   "category": "server-rendered",
+   "stack": "Rails + ERB + hand-written CSS with custom properties (no Tailwind), Hotwire/importmap",
+   "slice": "other"
+  },
+  {
+   "slug": "BookStackApp__BookStack",
+   "url": "https://github.com/BookStackApp/BookStack",
+   "sha": "045c6a98cac21ea86906674bb91d01f375460db6",
+   "subdir": ".",
+   "category": "server-rendered",
+   "stack": "Laravel Blade + SCSS (resources/sass) + esbuild",
+   "slice": "other"
+  },
+  {
+   "slug": "django__djangoproject.com",
+   "url": "https://github.com/django/djangoproject.com",
+   "sha": "25c37b9185c3ce15346fe4b79fb6e7646b9f2780",
+   "subdir": "djangoproject",
+   "category": "server-rendered",
+   "stack": "Django templates + SCSS (djangoproject/scss) + static CSS",
+   "slice": "other"
+  },
+  {
+   "slug": "WordPress__wporg-main-2022",
+   "url": "https://github.com/WordPress/wporg-main-2022",
+   "sha": "42496722b2c8b199e5ff9aa782800af7cfe0e184",
+   "subdir": ".",
+   "category": "server-rendered",
+   "stack": "WordPress block theme (PHP + block markup + theme.json) + SCSS via wp-scripts",
+   "slice": "other"
+  },
+  {
+   "slug": "twbs__examples",
+   "url": "https://github.com/twbs/examples",
+   "sha": "2c5659d9a8a3068a984a3c26dcb2d5a2c4ef49a2",
+   "subdir": ".",
+   "category": "server-rendered",
+   "stack": "Bootstrap 5 + Sass, multiple bundler starters (vite, webpack, parcel); plain HTML pages",
+   "slice": "other"
+  },
+  {
+   "slug": "jgthms__bulma",
+   "url": "https://github.com/jgthms/bulma",
+   "sha": "c5cd04baf0258cfcc77b4e8610488a0d439effa2",
+   "subdir": "docs",
+   "category": "server-rendered",
+   "stack": "Jekyll site with heavy SCSS (docs/_sass, website.scss) for the Bulma marketing/docs website",
+   "slice": "other"
+  },
+  {
+   "slug": "mdn__beginner-html-site-styled",
+   "url": "https://github.com/mdn/beginner-html-site-styled",
+   "sha": "6c7a360ddb4a0d75be06044bf8a914f260ff10c7",
+   "subdir": ".",
+   "category": "server-rendered",
+   "stack": "Plain HTML + CSS, no build",
+   "slice": "other"
+  },
+  {
+   "slug": "resend__react-email",
+   "url": "https://github.com/resend/react-email",
+   "sha": "dd379ed40bb12d71141d689eedb53fb392cd6e00",
+   "subdir": "apps/demo",
+   "category": "email-misc",
+   "stack": "react-email templates (React + Tailwind email components) in pnpm monorepo, default branch canary",
+   "slice": "react-ts"
+  },
+  {
+   "slug": "mjmlio__email-templates",
+   "url": "https://github.com/mjmlio/email-templates",
+   "sha": "a7230b13086c1746524839768fe0bc15a897d960",
+   "subdir": ".",
+   "category": "email-misc",
+   "stack": "MJML email templates (.mjml files) + generate-thumbnails.js",
+   "slice": "other"
+  },
+  {
+   "slug": "antfu__antfu.me",
+   "url": "https://github.com/antfu/antfu.me",
+   "sha": "0be14a9ef6fdad5ccaf72010e8e1fed508920102",
+   "subdir": ".",
+   "category": "email-misc",
+   "stack": "Vue 3 + Vite + UnoCSS (unocss.config.ts), pnpm",
+   "slice": "other"
+  }
+ ],
+ "practice": {
+  "$comment": "The React/TS practice set (#607; test/corpus/README.md, \"The practice set\"): drawn by the held-out rule of ADR-0006 (steps 1-5) with its own seed, disjoint from the corpus repos above and, since the held-out rule excludes every repo of corpus.json, from the held-out set. Tunable freely. Read only with --practice; the corpus runs and scores read \"repos\" alone.",
+  "draw": {
+   "rule": "ADR-0006 \"Held-out protocol\" steps 1-5 (test/corpus/draw.mjs), with this seed",
+   "seed": "dna-practice-607-1",
+   "day": "2026-11-14",
+   "query": "language:TypeScript stars:>=50 pushed:>=2025-11-14 fork:false archived:false",
+   "createdLimit": "2026-05-18",
+   "sort": "stars desc",
+   "windows": 52,
+   "shortWindows": [],
+   "poolSize": 32161,
+   "poolHash": "2a54b9490da580683b9fc17299d76e83136b246df19f4297c45a6b1819deb119",
+   "poolFile": "~/.cache/dna-corpus/draws/dna-practice-607-1/pool.json",
+   "poolFileNote": "kept local, not committed (ADR-0006): the full pool list, the only proof that no lower-keyed candidate was skipped; draw.mjs check --pool refuses a file whose names do not hash to poolHash",
+   "excluded": {
+    "licence": 6694,
+    "size": 783,
+    "template": 737,
+    "name": 345,
+    "drawn-or-corpus": 28
+   },
+   "candidates": 23574,
+   "target": 40,
+   "outcomes": {
+    "no-app-package": 113,
+    "accepted": 40,
+    "too-few-tsx": 16,
+    "no-styling": 1
+   },
+   "examined": [
+    {
+     "full_name": "valor-software/ng2-dragula",
+     "key": "00025682bbc650a2",
+     "outcome": "no-app-package",
+     "sha": "33100bf0b6f66d38ec31bf780d15af6901e41c8c"
+    },
+    {
+     "full_name": "davidmosiah/google-health-mcp",
+     "key": "0002ac0078900ba8",
+     "outcome": "no-app-package",
+     "sha": "6f5b732ea8b06cd1381463fff72f48294315d5c7"
+    },
+    {
+     "full_name": "zaaack/vscode-markdown-editor",
+     "key": "00031c15bc812c7f",
+     "outcome": "no-app-package",
+     "sha": "bb499dd41f770d0aef43db5d0c422f4f391afbed"
+    },
+    {
+     "full_name": "revokslab/codecrawl",
+     "key": "00079a0fd9ae3e40",
+     "outcome": "accepted",
+     "sha": "b50696ebd07653b7eb6e1aae69dc657072b5ce85",
+     "subdir": "apps/web"
+    },
+    {
+     "full_name": "jshttp/content-type",
+     "key": "0014207a37f7a247",
+     "outcome": "no-app-package",
+     "sha": "5d8c14e1a238e1841f621145c6426bf2cd20a72c"
+    },
+    {
+     "full_name": "Adyen/lume",
+     "key": "0015f9bb25cc9a51",
+     "outcome": "no-app-package",
+     "sha": "51fd642618b332b69f5c5b5259ad43dfcbed7b2f"
+    },
+    {
+     "full_name": "riba2534/happyclaw",
+     "key": "00183ff94104c981",
+     "outcome": "accepted",
+     "sha": "c30fa04ac29ceaf940ab331b6e4fde5164c8ae8f",
+     "subdir": "web"
+    },
+    {
+     "full_name": "lucasvieirasilva/nx-plugins",
+     "key": "0022939cc7945f0a",
+     "outcome": "no-app-package",
+     "sha": "8493f4ddd86f7c4c86ff03433bdd77b707bf839a"
+    },
+    {
+     "full_name": "tableau/embedding-api-v3-samples",
+     "key": "002430d883971648",
+     "outcome": "accepted",
+     "sha": "2967da6db6176eb08afa6d832c97258f57c2a852",
+     "subdir": "react-samples"
+    },
+    {
+     "full_name": "garc33/bitbucket-server-mcp-server",
+     "key": "0027bb1210129f60",
+     "outcome": "no-app-package",
+     "sha": "3b061bc8c3ab7e63cad7c4bc00ba46c0fb299788"
+    },
+    {
+     "full_name": "hmu332233/q-link",
+     "key": "0030c8e8a1fc1da5",
+     "outcome": "accepted",
+     "sha": "4fba5f945050fb8784a57f902b5fdcd45a9345ed",
+     "subdir": "."
+    },
+    {
+     "full_name": "misterboe/strapi-mcp-server",
+     "key": "00320f57d37cd401",
+     "outcome": "no-app-package",
+     "sha": "ead6e5dd797c04b4827ae8e8dc89bb3b83abbe7d"
+    },
+    {
+     "full_name": "tim-smart/effect-atom",
+     "key": "003934cf8d44ea83",
+     "outcome": "no-app-package",
+     "sha": "2fc0f70457df43ff40139f6792348e0effa1a514"
+    },
+    {
+     "full_name": "microsoft/vscode-js-debug",
+     "key": "0039b0425098da32",
+     "outcome": "no-app-package",
+     "sha": "026dfbc0a30ea5a531030095e9307e664b3b7310"
+    },
+    {
+     "full_name": "szhsin/react-autocomplete",
+     "key": "003c0ae21c85ef05",
+     "outcome": "accepted",
+     "sha": "272e7d8a8094a97806f4005164404fb539b3eddc",
+     "subdir": "website"
+    },
+    {
+     "full_name": "pa001024/riven-mirror",
+     "key": "00409a06e8fa5074",
+     "outcome": "no-app-package",
+     "sha": "71cdb9198f37224116832570eb4f5193f2688628"
+    },
+    {
+     "full_name": "sanity-io/groq-js",
+     "key": "004296127d9f45a3",
+     "outcome": "no-app-package",
+     "sha": "04287798e03b4272231bed8c5919aff105b06094"
+    },
+    {
+     "full_name": "octokit/oauth-app.js",
+     "key": "0044f6a219f82512",
+     "outcome": "no-app-package",
+     "sha": "e012feae481f7c7ddcd0559f85b5dffafe343ad7"
+    },
+    {
+     "full_name": "AmElmo/proofshot",
+     "key": "00477f4b76441e2c",
+     "outcome": "no-app-package",
+     "sha": "963aa67949ad8e82810135e0a7cfce4827fd4686"
+    },
+    {
+     "full_name": "AmKreta/svgEditor",
+     "key": "004959d65d9d498b",
+     "outcome": "accepted",
+     "sha": "c5f8ea2c4e4eff0a769cebb86809b0db37261af8",
+     "subdir": "."
+    },
+    {
+     "full_name": "DriveLite/DriveLite",
+     "key": "0049be93e4ec125b",
+     "outcome": "accepted",
+     "sha": "b52b333e84bcfae98ebfd370618053521e751b7f",
+     "subdir": "apps/landing_page"
+    },
+    {
+     "full_name": "oddbird/popover-polyfill",
+     "key": "004ea44b6147a243",
+     "outcome": "no-app-package",
+     "sha": "19a213a53139f054d7bcb5c51aa9f43c798f7b60"
+    },
+    {
+     "full_name": "tianchangNorth/pocket-mocker",
+     "key": "004f29e443263dcd",
+     "outcome": "no-app-package",
+     "sha": "608c3e046a89773fef47b28c610b4f91017e518b"
+    },
+    {
+     "full_name": "unocss-community/unocss-preset-shadcn",
+     "key": "0050dfa5d245fd47",
+     "outcome": "too-few-tsx",
+     "sha": "7625388116d29d9047d6ac9b3f18d4a92e32c306",
+     "subdir": "playground"
+    },
+    {
+     "full_name": "suthio/redash-mcp",
+     "key": "005432da8f571497",
+     "outcome": "no-app-package",
+     "sha": "a30093bf0cda7287f8df20f8824098a32e1d44bf"
+    },
+    {
+     "full_name": "mskelton/yarn-plugin-outdated",
+     "key": "0057b21898db85a7",
+     "outcome": "no-app-package",
+     "sha": "5fbde1fa2f440746470ed9f7a45698591fb71581"
+    },
+    {
+     "full_name": "Binaryify/OneDark-Pro",
+     "key": "005963ee93ec6ecf",
+     "outcome": "no-app-package",
+     "sha": "75c80ab18d90655e05ad837bb8d89f5e68d5ce53"
+    },
+    {
+     "full_name": "hainamchung/agent-assistant",
+     "key": "005e26dc758e4def",
+     "outcome": "accepted",
+     "sha": "89cb983bb44afd949b92eb8f8de5aa6aae3bf996",
+     "subdir": "web"
+    },
+    {
+     "full_name": "gekichumai/dxrating",
+     "key": "0063b8f672e0b896",
+     "outcome": "too-few-tsx",
+     "sha": "8cb907c536ec25e96192bde8fb4ad6f30301ab39",
+     "subdir": "apps/admin"
+    },
+    {
+     "full_name": "tiehfood/xpferd",
+     "key": "0067e910415e7651",
+     "outcome": "no-app-package",
+     "sha": "7f143f833f5f3cdc3161a9b46b276131f39cc39b"
+    },
+    {
+     "full_name": "Frooastside/node-widevine",
+     "key": "00691f342c29a66e",
+     "outcome": "no-app-package",
+     "sha": "01321ba093a0644788a5214ce8524621eb9ef936"
+    },
+    {
+     "full_name": "elbwalker/walkerOS",
+     "key": "0069c724b85ed9a9",
+     "outcome": "accepted",
+     "sha": "dedbdf71653b227f3f61e4c615a6aa4530b89dda",
+     "subdir": "website"
+    },
+    {
+     "full_name": "nttld/setup-ndk",
+     "key": "006efca9247c2a4c",
+     "outcome": "no-app-package",
+     "sha": "ed92fe6cadad69be94a966a7ee3271275e62f779"
+    },
+    {
+     "full_name": "nicolaigaina/ai-video-captions",
+     "key": "006fe22c22dece78",
+     "outcome": "accepted",
+     "sha": "bd87ac7ff1040f1364ab0d162bd59cb92fcdcc9c",
+     "subdir": "frontend"
+    },
+    {
+     "full_name": "mongodb-js/mongosh",
+     "key": "0073594cef1794e3",
+     "outcome": "no-styling",
+     "sha": "d9a50bfea8ef40ddf1da26d37a9f37303eb63c3e",
+     "subdir": "packages/browser-repl"
+    },
+    {
+     "full_name": "astral-sh/setup-uv",
+     "key": "0074ae30ce1cd3d6",
+     "outcome": "no-app-package",
+     "sha": "963ce8fe9e4fb39553bd07a010f5e986c4dcff9d"
+    },
+    {
+     "full_name": "loiane/modern-angular",
+     "key": "00757702b0d37eb6",
+     "outcome": "no-app-package",
+     "sha": "8a9d42b8202c81b5bb17d2cb169d3c7d92e67897"
+    },
+    {
+     "full_name": "surrealdb/surqlize",
+     "key": "007971eec181d29a",
+     "outcome": "no-app-package",
+     "sha": "27e080f61c70498c289d5d3a371788620f2ece16"
+    },
+    {
+     "full_name": "goldvideo/demuxer",
+     "key": "007ab902efd57dd3",
+     "outcome": "no-app-package",
+     "sha": "2c1312b31129158a736233b31569ec14d616c904"
+    },
+    {
+     "full_name": "orangecoloured/analog",
+     "key": "007abf61bf33b455",
+     "outcome": "no-app-package",
+     "sha": "f283144f28c67612fd3b24ac65defe0b19226bb7"
+    },
+    {
+     "full_name": "jfrog/setup-jfrog-cli",
+     "key": "007b6fe0b3cd7419",
+     "outcome": "no-app-package",
+     "sha": "ae385c7164244e984cd20a58674e5b57f53596d7"
+    },
+    {
+     "full_name": "KajSzy/next-cache-toolbar",
+     "key": "007e4ab9bb2926cd",
+     "outcome": "accepted",
+     "sha": "5f72d8e4927b8f0f59ef2824bd98f49a52edc8b6",
+     "subdir": "."
+    },
+    {
+     "full_name": "spencermarx/open-code-review",
+     "key": "008187d38787c26b",
+     "outcome": "accepted",
+     "sha": "373a6c340312c86a6b42ded368f86f12570c34c5",
+     "subdir": "packages/dashboard"
+    },
+    {
+     "full_name": "shipshapecode/starpod",
+     "key": "00864d12f56d7c72",
+     "outcome": "no-app-package",
+     "sha": "c9601ca128507c4fd19910714095425007bfbe45"
+    },
+    {
+     "full_name": "denoland/deno-astro-adapter",
+     "key": "008c58a45c1dc89e",
+     "outcome": "no-app-package",
+     "sha": "fa0f9bf711fe013c65a9c76f8779802f87c03d24"
+    },
+    {
+     "full_name": "element-plus/unplugin-element-plus",
+     "key": "008cdeac23c0cf28",
+     "outcome": "no-app-package",
+     "sha": "a87c9f0260ca96e207ac0a7e441aa8a90608fb62"
+    },
+    {
+     "full_name": "rashfael/eslint-plugin-vue-pug",
+     "key": "008d7be92ab0c333",
+     "outcome": "no-app-package",
+     "sha": "6c158508a18d009c320602a8b086ac87ba76fb79"
+    },
+    {
+     "full_name": "prayag17/Blink",
+     "key": "008e6fe0f9a19653",
+     "outcome": "accepted",
+     "sha": "61ebc66127dffd1077c5e77279b710862c20e1c1",
+     "subdir": "."
+    },
+    {
+     "full_name": "googlecolab/colab-vscode",
+     "key": "008ec9e6cf2e5e79",
+     "outcome": "no-app-package",
+     "sha": "d238503acf565e3ee5edf71df4263cbd8af01fa9"
+    },
+    {
+     "full_name": "Ac6Embedded/vscode-zephyr-workbench",
+     "key": "0093644f1c4056a6",
+     "outcome": "no-app-package",
+     "sha": "78cb9172fbe6989932df17884202fbd3395ebea3"
+    },
+    {
+     "full_name": "fernandoescolar/vscode-solution-explorer",
+     "key": "00976d90d6d676da",
+     "outcome": "no-app-package",
+     "sha": "aa8ee62b7d82d113bedf80641a9e1a0e5459a981"
+    },
+    {
+     "full_name": "bfanger/svelte-preprocess-react",
+     "key": "009b77e79d4f4ecf",
+     "outcome": "too-few-tsx",
+     "sha": "848a25ed67eb2b42af324f9e1cf456022af5a8d5",
+     "subdir": "."
+    },
+    {
+     "full_name": "sethschnrt/claude-max-api-proxy",
+     "key": "009d00eb04d6feb0",
+     "outcome": "no-app-package",
+     "sha": "45cae61d97ad3f40bd0cad644c136a088541e30a"
+    },
+    {
+     "full_name": "ProdigyPNP/ProdigyMathGameHacking",
+     "key": "009dfa367b151132",
+     "outcome": "no-app-package",
+     "sha": "af62c294ef4695b55aaf05c502b7ee45b2a83709"
+    },
+    {
+     "full_name": "FlatIO/embed-client",
+     "key": "00a4e04943235447",
+     "outcome": "no-app-package",
+     "sha": "c009a648e9f72e1abaead896c5e258e8c0b14128"
+    },
+    {
+     "full_name": "lamm-mit/Infinite",
+     "key": "00a58506dfeaa1d9",
+     "outcome": "accepted",
+     "sha": "699b90a422759fd39b1386f2aa466f9f6ded95dd",
+     "subdir": "."
+    },
+    {
+     "full_name": "kuzzleio/kuzzle",
+     "key": "00a62f262e3eb238",
+     "outcome": "no-app-package",
+     "sha": "e8ae46f4dc4c3e06d6da060ac1e218c949fafa10"
+    },
+    {
+     "full_name": "intelligo-dev/intelligo",
+     "key": "00a6320abb0a63bd",
+     "outcome": "accepted",
+     "sha": "e880dd23138d8eb1514df54a3758bf5c26806101",
+     "subdir": "apps/app"
+    },
+    {
+     "full_name": "edrlab/thorium-web",
+     "key": "00a7de85257046ea",
+     "outcome": "accepted",
+     "sha": "8d49c2b116e93ca50d4ccfdcb3226efde7bc49c8",
+     "subdir": "."
+    },
+    {
+     "full_name": "NotAShelf/nix-evaluator-stats",
+     "key": "00a94c4395a28ec3",
+     "outcome": "no-app-package",
+     "sha": "e3eb3650a86d6565e8664e6f113969e42e75abc8"
+    },
+    {
+     "full_name": "Avijit07x/animateicons",
+     "key": "00aa1bfc7a370398",
+     "outcome": "accepted",
+     "sha": "23e58d0fcf4b77f38e303c2dad37624b6f20e15d",
+     "subdir": "."
+    },
+    {
+     "full_name": "sozialhelden/wheelmap-frontend",
+     "key": "00ac56b48f781f1a",
+     "outcome": "accepted",
+     "sha": "047b8c049de55ee5c006c90592460c7fd6ef1607",
+     "subdir": "."
+    },
+    {
+     "full_name": "op7418/Claude-to-IM-skill",
+     "key": "00adc27203fef63f",
+     "outcome": "no-app-package",
+     "sha": "536908f5e9bd65a151ca4cb4b08d3fedc1a43b4d"
+    },
+    {
+     "full_name": "imprvhub/mcp-claude-spotify",
+     "key": "00b00172335ecb8a",
+     "outcome": "no-app-package",
+     "sha": "c4ea0d7fd6ef012a46e4154708fd4e86329a2efc"
+    },
+    {
+     "full_name": "hwgilbert16/scholarsome",
+     "key": "00b246c796e8110f",
+     "outcome": "too-few-tsx",
+     "sha": "a0ce78c5ce26015f22a57cc38fde2747d676f96a",
+     "subdir": "."
+    },
+    {
+     "full_name": "wispbit-ai/wispbit",
+     "key": "00b4155221d70a1e",
+     "outcome": "no-app-package",
+     "sha": "e2dcc75966197b254ee4eac578a76af259ad4a73"
+    },
+    {
+     "full_name": "microsoft/sarif-web-component",
+     "key": "00b4eebcbd75df45",
+     "outcome": "too-few-tsx",
+     "sha": "d85d252f7bf651eb79047b5a63cec00b4574f8f3",
+     "subdir": "."
+    },
+    {
+     "full_name": "johannschopplich/nuxt-api-party",
+     "key": "00b7454585093392",
+     "outcome": "no-app-package",
+     "sha": "d9d01df62b9e3db26c5ef1223c2506426dcdb906"
+    },
+    {
+     "full_name": "coleestrin/pd2-tools",
+     "key": "00b8a246f7b0c0dd",
+     "outcome": "accepted",
+     "sha": "7952f34719aa3a5cb41334a91fe36dbcbdd8be9c",
+     "subdir": "web"
+    },
+    {
+     "full_name": "otonielpv/LibreTracks",
+     "key": "00ba69ca26aff3fe",
+     "outcome": "accepted",
+     "sha": "2d81b4bc8fd7b8ce03209d6d7617263ca88a5eae",
+     "subdir": "apps/desktop"
+    },
+    {
+     "full_name": "bpmn-io/bpmn-auto-layout",
+     "key": "00c19389e7e1ec61",
+     "outcome": "no-app-package",
+     "sha": "103d9514ba28bf7fd485c213e0afd62c1dfcc545"
+    },
+    {
+     "full_name": "pillarjs/path-to-regexp",
+     "key": "00c238c987a7b375",
+     "outcome": "no-app-package",
+     "sha": "32292b9d13239c7fa3ed23e89c59c10264f9fe20"
+    },
+    {
+     "full_name": "vrn-deco/cli",
+     "key": "00cb0f5047be7438",
+     "outcome": "no-app-package",
+     "sha": "abb4b6f00e320dfa9cc5feb16f1465623e03d053"
+    },
+    {
+     "full_name": "Sidnioulz/storybook-addon-tag-badges",
+     "key": "00cc2c1c9e4038d8",
+     "outcome": "too-few-tsx",
+     "sha": "2c900a51cc822900b2948a4d7cfa4e9c5d45a31b",
+     "subdir": "."
+    },
+    {
+     "full_name": "frappe/frappe-js-sdk",
+     "key": "00d0cb9705c0504d",
+     "outcome": "no-app-package",
+     "sha": "eabe30726bd8663e695659f02d9271c61118b559"
+    },
+    {
+     "full_name": "danieljvdm/effect-cf",
+     "key": "00d12a78c768a204",
+     "outcome": "no-app-package",
+     "sha": "28f1ee52feaba49cfdf220730eb73b5aaca4d265"
+    },
+    {
+     "full_name": "Cerebras/cerebras-cloud-sdk-node",
+     "key": "00d18122bd637b72",
+     "outcome": "no-app-package",
+     "sha": "eb228a80a5a8a61bf0fae561845a15e3b8617a55"
+    },
+    {
+     "full_name": "tommy351/kubernetes-models-ts",
+     "key": "00d2181b8a4eb76e",
+     "outcome": "no-app-package",
+     "sha": "f819b64baeb1a8cf7da7c5cfdf4faa6339112e9a"
+    },
+    {
+     "full_name": "raphaelsalaja/sylph",
+     "key": "00d345cbdee35aff",
+     "outcome": "accepted",
+     "sha": "f6da0a7389dc447ce95dd003836d6b54e69520bd",
+     "subdir": "."
+    },
+    {
+     "full_name": "cloudflare/mcp-server-cloudflare",
+     "key": "00d951c15cde059a",
+     "outcome": "no-app-package",
+     "sha": "a21972e219289337731a066befb5c66886b9ce7b"
+    },
+    {
+     "full_name": "priyankark/lighthouse-mcp",
+     "key": "00d98b462972f042",
+     "outcome": "no-app-package",
+     "sha": "7d90926320001759c92cb63b593951f03b073431"
+    },
+    {
+     "full_name": "souvenp/lx-netease-music-desktop",
+     "key": "00dd90b16d16bddb",
+     "outcome": "no-app-package",
+     "sha": "260c8c92b6f82dea0ddf57b624723464083d9d73"
+    },
+    {
+     "full_name": "kunchenguid/baby-menu",
+     "key": "00de4ef461d06d5a",
+     "outcome": "accepted",
+     "sha": "e7804b165af25e407a6635c30358a2e41cfe72cd",
+     "subdir": "."
+    },
+    {
+     "full_name": "ngxs/schematics",
+     "key": "00de519aebdf2c7d",
+     "outcome": "no-app-package",
+     "sha": "859ba90ff255292733301415f4708053bc3d897f"
+    },
+    {
+     "full_name": "GerkinDev/vuejs-datatable",
+     "key": "00e4fc54d2eef448",
+     "outcome": "no-app-package",
+     "sha": "a5af16604a7c59432f10ebe90d9c2dad53e729b8"
+    },
+    {
+     "full_name": "osztenkurden/csgogsi",
+     "key": "00ee4532ec4c648d",
+     "outcome": "no-app-package",
+     "sha": "aa3a97a6083f9d00ff155e33ae349e0a6fb46190"
+    },
+    {
+     "full_name": "aykutkardas/regexlearn.com",
+     "key": "00f131235a71dc84",
+     "outcome": "accepted",
+     "sha": "ab2419c23777017f83ec9ca75c2155bbca5bc0ca",
+     "subdir": "."
+    },
+    {
+     "full_name": "duniul/clean-modules",
+     "key": "00f4c1dec44ed019",
+     "outcome": "no-app-package",
+     "sha": "6ecc88978a8c5017c34ed20d057205db1aa21f49"
+    },
+    {
+     "full_name": "azu/rc-config-loader",
+     "key": "00f52a277c414d38",
+     "outcome": "no-app-package",
+     "sha": "f4015b2df96387e11aa2406db43c5d99fb6e51a8"
+    },
+    {
+     "full_name": "gvergnaud/ts-pattern",
+     "key": "00f7da5278bd3518",
+     "outcome": "no-app-package",
+     "sha": "f11be73acb18e1d653d4f252e7d75981d873a2e6"
+    },
+    {
+     "full_name": "danielcardeenas/surebet",
+     "key": "00f932839712800d",
+     "outcome": "no-app-package",
+     "sha": "c79df28293737540d4541ecd1940f9dbd24ef2fa"
+    },
+    {
+     "full_name": "awusahrul/viaQris",
+     "key": "00fad53d2b0ec3cc",
+     "outcome": "too-few-tsx",
+     "sha": "d650b57d571dd9a190f7c34708db4f1d67a9035e",
+     "subdir": "."
+    },
+    {
+     "full_name": "bp-studio/box-pleating-studio",
+     "key": "00fb33cbe3805b73",
+     "outcome": "no-app-package",
+     "sha": "f9135df048a02d3bb7297afe526ea823dadd48ae"
+    },
+    {
+     "full_name": "Remocn/remocn",
+     "key": "0104ed9a74385d48",
+     "outcome": "accepted",
+     "sha": "1d15141a76d06ad469faf31d7b12f8c21f772489",
+     "subdir": "."
+    },
+    {
+     "full_name": "apmantza/pi-lens",
+     "key": "01052be0e8d870a6",
+     "outcome": "no-app-package",
+     "sha": "6255a12431e9d46e7da3b3c210847b9d89debc11"
+    },
+    {
+     "full_name": "saseungmin/react-native-gesture-image-viewer",
+     "key": "01068e6206f1679b",
+     "outcome": "no-app-package",
+     "sha": "7e7f6a45bff4ef089ac2f27e23bd3100ea2d2c9f"
+    },
+    {
+     "full_name": "gregberge/svgr",
+     "key": "010a2ce6db46ad7c",
+     "outcome": "too-few-tsx",
+     "sha": "975215efe85805cecafc920c103a827d864d2580",
+     "subdir": "website"
+    },
+    {
+     "full_name": "mskelton/eslint-plugin-playwright",
+     "key": "010aa680247b2ec7",
+     "outcome": "no-app-package",
+     "sha": "d499b63fbd0572f4980cf180866b75483f63ebd1"
+    },
+    {
+     "full_name": "mikecousins/react-pdf-js",
+     "key": "010bbb415437fb74",
+     "outcome": "too-few-tsx",
+     "sha": "b6336b8e21c07fea237275415362ce48e93be13c",
+     "subdir": "apps/demo-react-router"
+    },
+    {
+     "full_name": "GabrielDrapor/ovid",
+     "key": "0111ee91767bda06",
+     "outcome": "accepted",
+     "sha": "db80ad39135495a54605b2478f2470b25a504d88",
+     "subdir": "."
+    },
+    {
+     "full_name": "rainbow-me/swaps",
+     "key": "0117cdbdcdd0c537",
+     "outcome": "no-app-package",
+     "sha": "a31dae44b836dbb4dc75544974542be6866c2477"
+    },
+    {
+     "full_name": "gitmotion/ntfy-me-mcp",
+     "key": "0125a11365625c0d",
+     "outcome": "no-app-package",
+     "sha": "63598a9f2b647f5dee0844a10c80da7578ce5a57"
+    },
+    {
+     "full_name": "amitpdev/react-native-google-places-textinput",
+     "key": "012971bbc803d139",
+     "outcome": "no-app-package",
+     "sha": "795c1b1087853355dc7587d21cb25c9efbde0280"
+    },
+    {
+     "full_name": "sleep2agi/agent-network",
+     "key": "012c2305eac1c9e9",
+     "outcome": "too-few-tsx",
+     "sha": "401aab9539fe5542d806de114d62dedf86862409",
+     "subdir": "prototype/anet-client-app"
+    },
+    {
+     "full_name": "alfaarghya/alfa-leetcode-api",
+     "key": "012f59a74e7a7ccd",
+     "outcome": "no-app-package",
+     "sha": "783321143eb21b847a9b0119a37920f04ba3324a"
+    },
+    {
+     "full_name": "evelynhathaway/jest-location-mock",
+     "key": "012fd0cb98ebffa9",
+     "outcome": "no-app-package",
+     "sha": "84f5ea58aecc9cb507d16517acb37dadfc8c0b01"
+    },
+    {
+     "full_name": "mnaoumov/obsidian-custom-attachment-location",
+     "key": "01398b6e3298bae3",
+     "outcome": "no-app-package",
+     "sha": "c583879bbc9a1b11a4c45ba01fda8aeb8b46103d"
+    },
+    {
+     "full_name": "HuolalaTech/page-spy-web",
+     "key": "013c4206574a5556",
+     "outcome": "accepted",
+     "sha": "8b7ab96fa5b1f5ec60cf1d6579a7d0eeed21f44c",
+     "subdir": "."
+    },
+    {
+     "full_name": "Eliav2/react-xarrows",
+     "key": "013d1d475d582284",
+     "outcome": "accepted",
+     "sha": "3508258419aad0e83ebf52e4c3bb49398273a727",
+     "subdir": "."
+    },
+    {
+     "full_name": "zbrave/vcompose",
+     "key": "013dcd39ec01566e",
+     "outcome": "accepted",
+     "sha": "be6c09348c22a3ee4493259b15d499c0615ca055",
+     "subdir": "."
+    },
+    {
+     "full_name": "palantir/blueprint",
+     "key": "013fc473e2f513cd",
+     "outcome": "accepted",
+     "sha": "cb7f7be93484393fe0ab2c63d8ff0134d46a38d9",
+     "subdir": "."
+    },
+    {
+     "full_name": "TryGhost/migrate",
+     "key": "0142e87dd4be1bb5",
+     "outcome": "no-app-package",
+     "sha": "c107687d87552cd03ed5adf40f018728f74029a6"
+    },
+    {
+     "full_name": "jcs224/hono_sessions",
+     "key": "014726415a7f0161",
+     "outcome": "no-app-package",
+     "sha": "9d0ab3a752d008c10f7750edb48be823cedeb1e0"
+    },
+    {
+     "full_name": "andresusanto/easydl",
+     "key": "01489e142752537c",
+     "outcome": "no-app-package",
+     "sha": "6359abbce86e1453fcb116565525b176a1edb7fd"
+    },
+    {
+     "full_name": "jamiebrynes7/obsidian-todoist-plugin",
+     "key": "0148daebc4434dfd",
+     "outcome": "no-app-package",
+     "sha": "269463b14d6378056440d0483b8e2a48b279f67d"
+    },
+    {
+     "full_name": "encoresky/react-mobile-share",
+     "key": "014c428203af7558",
+     "outcome": "too-few-tsx",
+     "sha": "d9518c526f03cc70c90ef98ba07acbd868179008",
+     "subdir": "example"
+    },
+    {
+     "full_name": "Robinyo/serendipity",
+     "key": "014cacb2064cda91",
+     "outcome": "too-few-tsx",
+     "sha": "618a52c5f0f726639f62643500e9a3495793600b",
+     "subdir": "website"
+    },
+    {
+     "full_name": "elgatosf/streamdeck",
+     "key": "014d54c25c749b63",
+     "outcome": "no-app-package",
+     "sha": "9d9636e9ea956ff4be0246e7ab8e3679866b324f"
+    },
+    {
+     "full_name": "aykutkardas/react-icomoon",
+     "key": "015164c5cfb108db",
+     "outcome": "no-app-package",
+     "sha": "4680b6c262f531be99b3a11d9f65292c385a5d26"
+    },
+    {
+     "full_name": "LuggaPugga/better-captcha",
+     "key": "0156aedb92f35fe7",
+     "outcome": "too-few-tsx",
+     "sha": "767ad50b177cf86027ff1b7d0f7ffc703e476e93",
+     "subdir": "apps/testing/react"
+    },
+    {
+     "full_name": "10play/10tap-editor",
+     "key": "01590d9ebb5a4e9a",
+     "outcome": "too-few-tsx",
+     "sha": "60d2c5f8a1ffdd0ed1c184480eadf66fd0188f4b",
+     "subdir": "e2e-web"
+    },
+    {
+     "full_name": "AlbusGuo/albus-imagine",
+     "key": "015984d90a4505f3",
+     "outcome": "no-app-package",
+     "sha": "256b17c93feb5e8136260987eea35bd07fb1ab62"
+    },
+    {
+     "full_name": "Morcatko/EspHome-Editor",
+     "key": "015a2a2bf5a6c1c7",
+     "outcome": "accepted",
+     "sha": "8214d3388a961c9525694b4aa35268878c12c92b",
+     "subdir": "."
+    },
+    {
+     "full_name": "NMF-earth/carbon-footprint",
+     "key": "015db0d096113f26",
+     "outcome": "no-app-package",
+     "sha": "b2126abe0333aa64462047e7d172c5f8415d0ea7"
+    },
+    {
+     "full_name": "UdaySravanK/RNSwipeButton",
+     "key": "01607dae77e5e3b6",
+     "outcome": "no-app-package",
+     "sha": "dbc0d40a4a2e521fdfd575cfc65b4d66a86c6b7c"
+    },
+    {
+     "full_name": "solidjs/solid-refresh",
+     "key": "0160cd71442ee4d8",
+     "outcome": "no-app-package",
+     "sha": "143c991058c3336ce722ceb6a4759e550e3fbfe2"
+    },
+    {
+     "full_name": "clansty/Q2TG",
+     "key": "0163445a3cd6e02d",
+     "outcome": "no-app-package",
+     "sha": "86829b22f5eba24f259f3def28c52bbf0873d8db"
+    },
+    {
+     "full_name": "Abdo-reda/obsidian-sticky-notes-plugin",
+     "key": "0165d2bc27326493",
+     "outcome": "no-app-package",
+     "sha": "0b2762f091cebf889509b26f929a6ff420e3737a"
+    },
+    {
+     "full_name": "lyc8503/onedrive-cf-index-ng",
+     "key": "01691c81b53899ec",
+     "outcome": "accepted",
+     "sha": "1baf415877b6b3aa7fcf91931ab7b959418646a4",
+     "subdir": "."
+    },
+    {
+     "full_name": "DonkeyCut/Donkey",
+     "key": "01698e22929056d1",
+     "outcome": "accepted",
+     "sha": "28d0c40f9c447a0a02f2fe35642d4c48d8fe894e",
+     "subdir": "site"
+    },
+    {
+     "full_name": "dopecodez/Wikipedia",
+     "key": "016a309d558a7c94",
+     "outcome": "no-app-package",
+     "sha": "74a1612eab6801630af8242e145ab24c08c51152"
+    },
+    {
+     "full_name": "Julien-R44/vite-plugin-validate-env",
+     "key": "016b6b9fa9b60c50",
+     "outcome": "no-app-package",
+     "sha": "1131e41ce10ca838a04895586bbe2e188af7d4d0"
+    },
+    {
+     "full_name": "hughfenghen/opfs-tools",
+     "key": "0173ca6b1a610e54",
+     "outcome": "no-app-package",
+     "sha": "e6f207cd7d57c3e99be8ba32bd9308d3e9d4df22"
+    },
+    {
+     "full_name": "cfeenstra67/sqlauthz",
+     "key": "0174e3dd4b563dae",
+     "outcome": "no-app-package",
+     "sha": "e125af9bbe5b0c2a6e72923a1eeca76eebe39ab1"
+    },
+    {
+     "full_name": "ThinkEx-OSS/thinkex",
+     "key": "01770b78df45f35a",
+     "outcome": "accepted",
+     "sha": "14150c28ca83832e43588f190481032bd6bd2740",
+     "subdir": "."
+    },
+    {
+     "full_name": "apitally/apitally-js",
+     "key": "01791773a8aff7a0",
+     "outcome": "no-app-package",
+     "sha": "aadfea8e1880d2fcedce55121b30e95e914b4e63"
+    },
+    {
+     "full_name": "Whopus/yome-agent",
+     "key": "017a0f3532bca151",
+     "outcome": "no-app-package",
+     "sha": "67e84209320f020f2b2a960fd6268c408184aac7"
+    },
+    {
+     "full_name": "kassandraoftroy/kohaku-cli",
+     "key": "017b592cdc752a57",
+     "outcome": "no-app-package",
+     "sha": "ff53117ad4e3d28ed6d8b82c033ab9560d3171d7"
+    },
+    {
+     "full_name": "FlatFilers/csvjson-app",
+     "key": "017e2d58cf9033eb",
+     "outcome": "accepted",
+     "sha": "053bfcdcb306fbc5864f061a861f61ecbc4908c5",
+     "subdir": "app"
+    },
+    {
+     "full_name": "roberthgnz/nuxt-feature-flags",
+     "key": "017f498442531c36",
+     "outcome": "no-app-package",
+     "sha": "73ab0f2d975b81d4b808c99791931079ab8cd0b7"
+    },
+    {
+     "full_name": "software-mansion-labs/react-native-shine",
+     "key": "01823a078222f09f",
+     "outcome": "no-app-package",
+     "sha": "3da141d51ac01e0f0add880cc9c627d537170f9d"
+    },
+    {
+     "full_name": "microsoft/lsif-node",
+     "key": "018350dc8df73226",
+     "outcome": "no-app-package",
+     "sha": "0d6d46b6b6878abce17aa15d8108443089cef51c"
+    },
+    {
+     "full_name": "nginx/njs-acme",
+     "key": "01864dfb4028a804",
+     "outcome": "no-app-package",
+     "sha": "c157d42ef1096ea7569ac8105c4fcba4cb28f48a"
+    },
+    {
+     "full_name": "dingyi214/slash-admin",
+     "key": "018728260c7f7621",
+     "outcome": "accepted",
+     "sha": "63e113c241b2a87f823b14cee2ec2961a8356dbc",
+     "subdir": "."
+    },
+    {
+     "full_name": "hellodigua/code996",
+     "key": "018a6c280423cafb",
+     "outcome": "no-app-package",
+     "sha": "026954aa7332bc19a140314180f602552078b200"
+    },
+    {
+     "full_name": "rokucommunity/brighterscript",
+     "key": "018f1b04f9d68cc8",
+     "outcome": "no-app-package",
+     "sha": "9fe31ea56e3a08e230646833a412c8ca524203a4"
+    },
+    {
+     "full_name": "Caldis/react-zmage",
+     "key": "018f2b8ec1656abb",
+     "outcome": "too-few-tsx",
+     "sha": "bd9b97db87a969ebf64306f6f944ea2ff4bbbd2a",
+     "subdir": "apps/demo-nextjs"
+    },
+    {
+     "full_name": "TNG/next-generation-scrum-poker",
+     "key": "018f43fcf97ffeaf",
+     "outcome": "no-app-package",
+     "sha": "b89b7c1be2c028a21cd32c434f3945bc052d0314"
+    },
+    {
+     "full_name": "WorldQL/dreamlab-engine",
+     "key": "0190cafc68648738",
+     "outcome": "no-app-package",
+     "sha": "d7024b37f6eb818d566a905abcaea12c17e0f3e1"
+    },
+    {
+     "full_name": "braintree/framebus",
+     "key": "019410bce1f11a3b",
+     "outcome": "no-app-package",
+     "sha": "d3d4d3c8c4777439ed4df7da75b794c43a04a7ae"
+    },
+    {
+     "full_name": "rphlmr/react-router-hono-server",
+     "key": "0197b6b4827ea224",
+     "outcome": "no-app-package",
+     "sha": "76cbf9d31e2c03cd00e672c8e4aabeaaad987be8"
+    },
+    {
+     "full_name": "nareshbhatia/mobx-state-router",
+     "key": "019d003c7c5fd15b",
+     "outcome": "no-app-package",
+     "sha": "274d9cd18a00ec51c6fe53cc485f87c489d67c90"
+    },
+    {
+     "full_name": "notZaki/PandocCiter",
+     "key": "019e34f25de11388",
+     "outcome": "no-app-package",
+     "sha": "4ff5c661b017c374062481bd7620d65ea966fccd"
+    },
+    {
+     "full_name": "DVKunion/SeaMoon",
+     "key": "01a082ebbbe74d66",
+     "outcome": "no-app-package",
+     "sha": "21638db0a36f6b5531078c4769aedb1c1ad93c1c"
+    },
+    {
+     "full_name": "pt-plugins/PT-depiler",
+     "key": "01a86379c29bed55",
+     "outcome": "no-app-package",
+     "sha": "f9186128deb305ab3c18ba935086ee2d938e0c62"
+    },
+    {
+     "full_name": "memory-graph/memory-graph",
+     "key": "01b150b7456c6a82",
+     "outcome": "no-app-package",
+     "sha": "1adbd8bb527552e9f1510b5c1316a76ad58692d9"
+    },
+    {
+     "full_name": "elpwc/EldenRingOnlineMap",
+     "key": "01b3f008f92c093e",
+     "outcome": "no-app-package",
+     "sha": "9659e35e0ff67dd676f878aef07665e8047f35e2"
+    },
+    {
+     "full_name": "FrancescoStabile/numasec",
+     "key": "01b54c174eff39ed",
+     "outcome": "no-app-package",
+     "sha": "1237a2f3515aebbd5260383c7088aa0ea806b600"
+    },
+    {
+     "full_name": "github/storybook-addon-performance-panel",
+     "key": "01b580076b1903b4",
+     "outcome": "too-few-tsx",
+     "sha": "bdd7a2b1437b93ac1ca34beeab0a94a090ae93e7",
+     "subdir": "packages/website"
+    },
+    {
+     "full_name": "edgexhq/opbento",
+     "key": "01b784fd8bd608c3",
+     "outcome": "accepted",
+     "sha": "92fbf34aae4f7582f7fa56f5cad8f2880957e5ba",
+     "subdir": "."
+    },
+    {
+     "full_name": "d3mocide/Sovereign_Watch",
+     "key": "01b9c81223110328",
+     "outcome": "accepted",
+     "sha": "a0c84a6b2a92b4f58a215973115373f4b5bb31c3",
+     "subdir": "frontend"
+    },
+    {
+     "full_name": "netless-io/netless-app",
+     "key": "01ba11795e98696c",
+     "outcome": "no-app-package",
+     "sha": "0f071f1414f67d0b21b8df393307972a8bb06200"
+    },
+    {
+     "full_name": "microsoft/azure-pipelines-task-lib",
+     "key": "01bb8838d015cf09",
+     "outcome": "no-app-package",
+     "sha": "2701048a0b9cd97ac727e02e744c1ec31e89a8dc"
+    },
+    {
+     "full_name": "shellscape/postcss-values-parser",
+     "key": "01be218ab949afaf",
+     "outcome": "no-app-package",
+     "sha": "17304bbe9c97e5f9c5b732e7da0646fb68d1089a"
+    },
+    {
+     "full_name": "nicebucket-org/nicebucket",
+     "key": "01bf681654cc19d5",
+     "outcome": "accepted",
+     "sha": "88c70362a416063fe7c1f6fc9a8d6643a28971b1",
+     "subdir": "."
+    },
+    {
+     "full_name": "baphuongna/pi-crew",
+     "key": "01c608639830abd3",
+     "outcome": "no-app-package",
+     "sha": "b0a2d512707d2a70e0df2626646afc1324f42472"
+    },
+    {
+     "full_name": "west2-online/fzuhelper-app",
+     "key": "01c6ea9884441e0c",
+     "outcome": "no-app-package",
+     "sha": "3b4ef9fb84e567ec47f019e5c3c8e40876a98c5c"
+    },
+    {
+     "full_name": "alihoseiny/ngx-persian",
+     "key": "01c80ffd27bd9ecc",
+     "outcome": "no-app-package",
+     "sha": "d33e1e8ae38399acbc3955bb36c1232fea6b9b2e"
+    },
+    {
+     "full_name": "o8-run/o8",
+     "key": "01c9f2d92c29de89",
+     "outcome": "accepted",
+     "sha": "3b4abba6d71d36ae2f6c33f7c1a00fc857bfd9be",
+     "subdir": "."
+    },
+    {
+     "full_name": "ricokahler/hacker-ui",
+     "key": "01cad8ed858e6ef6",
+     "outcome": "accepted",
+     "sha": "58cea6d6a2d24fd0df09bb8adc2918d842ba8d2e",
+     "subdir": "."
+    }
+   ]
+  },
+  "replay": {
+   "t0Before": "2026-05-18T00:00:00Z",
+   "repos": [
+    {
+     "slug": "revokslab__codecrawl",
+     "t0_sha": "b50696ebd07653b7eb6e1aae69dc657072b5ce85"
+    },
+    {
+     "slug": "riba2534__happyclaw",
+     "t0_sha": "07b098af0e5edcc91d385e0cbbcc0540e08354ce"
+    },
+    {
+     "slug": "tableau__embedding-api-v3-samples",
+     "t0_sha": "b929d9cbf71925a51f5900f7bd0ffe610a000a84"
+    },
+    {
+     "slug": "hmu332233__q-link",
+     "t0_sha": "262d98aa227e07405f50cbac3f86b1a86595a0f9"
+    },
+    {
+     "slug": "szhsin__react-autocomplete",
+     "t0_sha": "392c8caf71ac835cf16eca1751b3540051bb65f3"
+    },
+    {
+     "slug": "AmKreta__svgEditor",
+     "t0_sha": "c5f8ea2c4e4eff0a769cebb86809b0db37261af8"
+    },
+    {
+     "slug": "DriveLite__DriveLite",
+     "t0_sha": "b52b333e84bcfae98ebfd370618053521e751b7f"
+    },
+    {
+     "slug": "hainamchung__agent-assistant",
+     "t0_sha": "52199b17bc640a7d6b4d8032eb82725dd8e216b3"
+    },
+    {
+     "slug": "elbwalker__walkerOS",
+     "t0_sha": "0e21ee4c4d8d81d6dec363cc27766680393e5062"
+    },
+    {
+     "slug": "nicolaigaina__ai-video-captions",
+     "t0_sha": "bd87ac7ff1040f1364ab0d162bd59cb92fcdcc9c"
+    },
+    {
+     "slug": "KajSzy__next-cache-toolbar",
+     "t0_sha": "ada4cb2365a5dfe367da3f51896f16ea22fe9c58"
+    },
+    {
+     "slug": "spencermarx__open-code-review",
+     "t0_sha": "b95936088112701082b3a5c612da5c2beb2b5409"
+    },
+    {
+     "slug": "prayag17__Blink",
+     "t0_sha": "45dbfbb7ecb144761879e7e006950924ac076945"
+    },
+    {
+     "slug": "lamm-mit__Infinite",
+     "t0_sha": "699b90a422759fd39b1386f2aa466f9f6ded95dd"
+    },
+    {
+     "slug": "edrlab__thorium-web",
+     "t0_sha": "62292cd7991ba1c3cd24330fac1a0bc4972ec84d"
+    },
+    {
+     "slug": "Avijit07x__animateicons",
+     "t0_sha": "c4718eb3536d04a6ca0b1614fd2126a5295497c2"
+    },
+    {
+     "slug": "sozialhelden__wheelmap-frontend",
+     "t0_sha": "473e79b328d30f03129bfbada661d5a62fe0b39a"
+    },
+    {
+     "slug": "coleestrin__pd2-tools",
+     "t0_sha": "34c4d0003d4e34adcebad93014410fb8aef71c67"
+    },
+    {
+     "slug": "otonielpv__LibreTracks",
+     "t0_sha": "23c75f26d300d403fce398126d2bb1d84d65a546"
+    },
+    {
+     "slug": "raphaelsalaja__sylph",
+     "t0_sha": "f6da0a7389dc447ce95dd003836d6b54e69520bd"
+    },
+    {
+     "slug": "aykutkardas__regexlearn.com",
+     "t0_sha": "c9d523b03da78756eb4ace65aa38f8fbd4a3205c"
+    },
+    {
+     "slug": "Remocn__remocn",
+     "t0_sha": "9551e1248f7e6d221b7b46d8be36d35290297d10"
+    },
+    {
+     "slug": "GabrielDrapor__ovid",
+     "t0_sha": "0ab5532772e626d74fd653912515620435e95ed9"
+    },
+    {
+     "slug": "HuolalaTech__page-spy-web",
+     "t0_sha": "af65e9c44e3fcaeb2f778060aee5b1c12fec8b9e"
+    },
+    {
+     "slug": "Eliav2__react-xarrows",
+     "t0_sha": "1ebcb734fed251d1af7e74d9cad527f7303fc704"
+    },
+    {
+     "slug": "zbrave__vcompose",
+     "t0_sha": "be6c09348c22a3ee4493259b15d499c0615ca055"
+    },
+    {
+     "slug": "palantir__blueprint",
+     "t0_sha": "9c757cd49bdf73cda93b387f4a408f475311fc59"
+    },
+    {
+     "slug": "Morcatko__EspHome-Editor",
+     "t0_sha": "8baf0dd314d1c8980483c7fb578925e25fd5928c"
+    },
+    {
+     "slug": "lyc8503__onedrive-cf-index-ng",
+     "t0_sha": "1baf415877b6b3aa7fcf91931ab7b959418646a4"
+    },
+    {
+     "slug": "DonkeyCut__Donkey",
+     "t0_sha": "b68f92c317e69da77524ee87a9642c9ce4e0712d"
+    },
+    {
+     "slug": "ThinkEx-OSS__thinkex",
+     "t0_sha": "e9095069c67afd813cec4ab42117a30a123c673c"
+    },
+    {
+     "slug": "FlatFilers__csvjson-app",
+     "t0_sha": "abda37702ab97787adf5137ab01ecb90b83638f2"
+    },
+    {
+     "slug": "dingyi214__slash-admin",
+     "t0_sha": "ab4a3bd09ec9469ccfb873247c060c91a21f371f"
+    },
+    {
+     "slug": "edgexhq__opbento",
+     "t0_sha": "92fbf34aae4f7582f7fa56f5cad8f2880957e5ba"
+    },
+    {
+     "slug": "d3mocide__Sovereign_Watch",
+     "t0_sha": "483e7839e7bd0d03ac078c58c29d4c84c9dbe0b2"
+    },
+    {
+     "slug": "nicebucket-org__nicebucket",
+     "t0_sha": "13449c675a3c50a95ce36f5640f731a7c33d7271"
+    },
+    {
+     "slug": "o8-run__o8",
+     "t0_sha": "ef2ce4ccde07060a731b8e5e3fc77f145f3c9169"
+    },
+    {
+     "slug": "ricokahler__hacker-ui",
+     "t0_sha": "58cea6d6a2d24fd0df09bb8adc2918d842ba8d2e"
+    }
+   ]
+  },
+  "repos": [
+   {
+    "slug": "revokslab__codecrawl",
+    "url": "https://github.com/revokslab/codecrawl",
+    "sha": "b50696ebd07653b7eb6e1aae69dc657072b5ce85",
+    "subdir": "apps/web",
+    "category": "practice",
+    "stack": "vite ^7.3.1 + @tanstack/react-start ^1.154.13 + react ^19.2.3 + tailwindcss ^4.1.18",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "riba2534__happyclaw",
+    "url": "https://github.com/riba2534/happyclaw",
+    "sha": "c30fa04ac29ceaf940ab331b6e4fde5164c8ae8f",
+    "subdir": "web",
+    "category": "practice",
+    "stack": "vite ^6.0.0 + react ^19.0.0 + tailwindcss ^4.0.0",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "tableau__embedding-api-v3-samples",
+    "url": "https://github.com/tableau/embedding-api-v3-samples",
+    "sha": "2967da6db6176eb08afa6d832c97258f57c2a852",
+    "subdir": "react-samples",
+    "category": "practice",
+    "stack": "vite ^6.0.5 + react ^18.3.1",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "hmu332233__q-link",
+    "url": "https://github.com/hmu332233/q-link",
+    "sha": "4fba5f945050fb8784a57f902b5fdcd45a9345ed",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next ^13.4.1 + react ^18.2.0 + tailwindcss ^3.1.8",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "szhsin__react-autocomplete",
+    "url": "https://github.com/szhsin/react-autocomplete",
+    "sha": "272e7d8a8094a97806f4005164404fb539b3eddc",
+    "subdir": "website",
+    "category": "practice",
+    "stack": "@docusaurus/core ^3.10.2 + react file:../node_modules/react",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "AmKreta__svgEditor",
+    "url": "https://github.com/AmKreta/svgEditor",
+    "sha": "c5f8ea2c4e4eff0a769cebb86809b0db37261af8",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "react-scripts 5.0.0 + react ^17.0.2 + styled-components ^5.3.3",
+    "slice": "react-ts",
+    "cssInJs": true
+   },
+   {
+    "slug": "DriveLite__DriveLite",
+    "url": "https://github.com/DriveLite/DriveLite",
+    "sha": "b52b333e84bcfae98ebfd370618053521e751b7f",
+    "subdir": "apps/landing_page",
+    "category": "practice",
+    "stack": "next 15.5.3 + react 19.1.0 + tailwindcss ^4",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "hainamchung__agent-assistant",
+    "url": "https://github.com/hainamchung/agent-assistant",
+    "sha": "89cb983bb44afd949b92eb8f8de5aa6aae3bf996",
+    "subdir": "web",
+    "category": "practice",
+    "stack": "vite ^7.2.4 + react ^19.2.0 + tailwindcss ^4.1.18",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "elbwalker__walkerOS",
+    "url": "https://github.com/elbwalker/walkerOS",
+    "sha": "dedbdf71653b227f3f61e4c615a6aa4530b89dda",
+    "subdir": "website",
+    "category": "practice",
+    "stack": "@docusaurus/core ^3.9.2 + react ^19.2.4 + tailwindcss ^4.1.18 + sass ^1.96.0",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "nicolaigaina__ai-video-captions",
+    "url": "https://github.com/nicolaigaina/ai-video-captions",
+    "sha": "bd87ac7ff1040f1364ab0d162bd59cb92fcdcc9c",
+    "subdir": "frontend",
+    "category": "practice",
+    "stack": "next 16.2.1 + react 19.2.4 + tailwindcss ^4",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "KajSzy__next-cache-toolbar",
+    "url": "https://github.com/KajSzy/next-cache-toolbar",
+    "sha": "5f72d8e4927b8f0f59ef2824bd98f49a52edc8b6",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next ^16.2.6 + react ^19.2.6 + tailwindcss ^3.4.19",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "spencermarx__open-code-review",
+    "url": "https://github.com/spencermarx/open-code-review",
+    "sha": "373a6c340312c86a6b42ded368f86f12570c34c5",
+    "subdir": "packages/dashboard",
+    "category": "practice",
+    "stack": "vite ^6 + react ^19 + tailwindcss ^4",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "prayag17__Blink",
+    "url": "https://github.com/prayag17/Blink",
+    "sha": "61ebc66127dffd1077c5e77279b710862c20e1c1",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "vite ^8.3.4 + react ^19.3.1 + @mui/material 9.5.0 + @emotion/react ^11.14.0 + @emotion/styled ^11.14.1 + sass ^1.105.2",
+    "slice": "react-ts",
+    "cssInJs": true
+   },
+   {
+    "slug": "lamm-mit__Infinite",
+    "url": "https://github.com/lamm-mit/Infinite",
+    "sha": "699b90a422759fd39b1386f2aa466f9f6ded95dd",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next 14.1.0 + react ^18.2.0 + tailwindcss ^3.3.0",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "intelligo-dev__intelligo",
+    "url": "https://github.com/intelligo-dev/intelligo",
+    "sha": "e880dd23138d8eb1514df54a3758bf5c26806101",
+    "subdir": "apps/app",
+    "category": "practice",
+    "stack": "next ~16.4.5 + react ^19.3.1 + tailwindcss ^4.3.5",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "edrlab__thorium-web",
+    "url": "https://github.com/edrlab/thorium-web",
+    "sha": "8d49c2b116e93ca50d4ccfdcb3226efde7bc49c8",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next 16.2.12 + react ^19.2.4",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "Avijit07x__animateicons",
+    "url": "https://github.com/Avijit07x/animateicons",
+    "sha": "23e58d0fcf4b77f38e303c2dad37624b6f20e15d",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next ^16.4.2 + react ^19.3.1 + tailwindcss ^4.3.3",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "sozialhelden__wheelmap-frontend",
+    "url": "https://github.com/sozialhelden/wheelmap-frontend",
+    "sha": "047b8c049de55ee5c006c90592460c7fd6ef1607",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next ^14.2.35 + webpack ^5.97.1 + react ^18.3.1 + styled-components ^5.3.11",
+    "slice": "react-ts",
+    "cssInJs": true
+   },
+   {
+    "slug": "coleestrin__pd2-tools",
+    "url": "https://github.com/coleestrin/pd2-tools",
+    "sha": "7952f34719aa3a5cb41334a91fe36dbcbdd8be9c",
+    "subdir": "web",
+    "category": "practice",
+    "stack": "vite 5.4.11 + react 18.3.1 + @mantine/core 7.14.2",
+    "slice": "react-ts",
+    "cssInJs": true
+   },
+   {
+    "slug": "otonielpv__LibreTracks",
+    "url": "https://github.com/otonielpv/LibreTracks",
+    "sha": "2d81b4bc8fd7b8ce03209d6d7617263ca88a5eae",
+    "subdir": "apps/desktop",
+    "category": "practice",
+    "stack": "vite ^5.4.21 + react ^19.0.0 + tailwindcss ^4.2.3",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "raphaelsalaja__sylph",
+    "url": "https://github.com/raphaelsalaja/sylph",
+    "sha": "f6da0a7389dc447ce95dd003836d6b54e69520bd",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next 16.1.4 + react ^19.2.3 + tailwindcss ^4.1.18",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "kunchenguid__baby-menu",
+    "url": "https://github.com/kunchenguid/baby-menu",
+    "sha": "e7804b165af25e407a6635c30358a2e41cfe72cd",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "vite 8.0.13 + react 19.2.6 + tailwindcss ^4.3.0",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "aykutkardas__regexlearn.com",
+    "url": "https://github.com/aykutkardas/regexlearn.com",
+    "sha": "ab2419c23777017f83ec9ca75c2155bbca5bc0ca",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next 16.3.8 + react ^19.3.0 + tailwindcss ^4.3.3",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "Remocn__remocn",
+    "url": "https://github.com/Remocn/remocn",
+    "sha": "1d15141a76d06ad469faf31d7b12f8c21f772489",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next 16.3.0 + react 19.2.4 + tailwindcss ^4",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "GabrielDrapor__ovid",
+    "url": "https://github.com/GabrielDrapor/ovid",
+    "sha": "db80ad39135495a54605b2478f2470b25a504d88",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "react-scripts 5.0.1 + react ^18.2.0",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "HuolalaTech__page-spy-web",
+    "url": "https://github.com/HuolalaTech/page-spy-web",
+    "sha": "8b7ab96fa5b1f5ec60cf1d6579a7d0eeed21f44c",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "vite ^6.2.2 + react ^18.2.0 + less ^4.1.2",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "Eliav2__react-xarrows",
+    "url": "https://github.com/Eliav2/react-xarrows",
+    "sha": "3508258419aad0e83ebf52e4c3bb49398273a727",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "vite ^8.2.1 + react ^18.3.1",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "zbrave__vcompose",
+    "url": "https://github.com/zbrave/vcompose",
+    "sha": "be6c09348c22a3ee4493259b15d499c0615ca055",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "vite ^7.3.1 + react ^19.2.0 + tailwindcss ^3.4.17",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "palantir__blueprint",
+    "url": "https://github.com/palantir/blueprint",
+    "sha": "cb7f7be93484393fe0ab2c63d8ff0134d46a38d9",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "vite ^7.1.12 + react ^18.3.1",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "Morcatko__EspHome-Editor",
+    "url": "https://github.com/Morcatko/EspHome-Editor",
+    "sha": "8214d3388a961c9525694b4aa35268878c12c92b",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next 16.0.10 + react ^19.0.0 + tailwindcss ^4.0.0 + @mantine/core ^9.0.2",
+    "slice": "react-ts",
+    "cssInJs": true
+   },
+   {
+    "slug": "lyc8503__onedrive-cf-index-ng",
+    "url": "https://github.com/lyc8503/onedrive-cf-index-ng",
+    "sha": "1baf415877b6b3aa7fcf91931ab7b959418646a4",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next 15.5.2 + react ^19.2.4 + tailwindcss ^4.2.2",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "DonkeyCut__Donkey",
+    "url": "https://github.com/DonkeyCut/Donkey",
+    "sha": "28d0c40f9c447a0a02f2fe35642d4c48d8fe894e",
+    "subdir": "site",
+    "category": "practice",
+    "stack": "next 16.4.2 + react 19.2.4 + tailwindcss ^4",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "ThinkEx-OSS__thinkex",
+    "url": "https://github.com/ThinkEx-OSS/thinkex",
+    "sha": "14150c28ca83832e43588f190481032bd6bd2740",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "vite npm:@voidzero-dev/vite-plus-core@0.2.9 + @tanstack/react-start 1.168.44 + react ^19.2.8 + tailwindcss ^4.3.3",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "FlatFilers__csvjson-app",
+    "url": "https://github.com/FlatFilers/csvjson-app",
+    "sha": "053bfcdcb306fbc5864f061a861f61ecbc4908c5",
+    "subdir": "app",
+    "category": "practice",
+    "stack": "vite ^8.3.5 + react ^18.3.1 + tailwindcss ^4.3.3",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "dingyi214__slash-admin",
+    "url": "https://github.com/dingyi214/slash-admin",
+    "sha": "63e113c241b2a87f823b14cee2ec2961a8356dbc",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "vite ^6.2.0 + react ^19.1.0 + tailwindcss ^4.1.3 + styled-components ^6.1.13 + @vanilla-extract/css ^1.17.0",
+    "slice": "react-ts",
+    "cssInJs": true
+   },
+   {
+    "slug": "edgexhq__opbento",
+    "url": "https://github.com/edgexhq/opbento",
+    "sha": "92fbf34aae4f7582f7fa56f5cad8f2880957e5ba",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next ^14.2.16 + react ^18.3.1 + tailwindcss ^3.4.14",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "d3mocide__Sovereign_Watch",
+    "url": "https://github.com/d3mocide/Sovereign_Watch",
+    "sha": "a0c84a6b2a92b4f58a215973115373f4b5bb31c3",
+    "subdir": "frontend",
+    "category": "practice",
+    "stack": "vite 7.3.1 + react 19.2.4 + tailwindcss 4.2.1",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "nicebucket-org__nicebucket",
+    "url": "https://github.com/nicebucket-org/nicebucket",
+    "sha": "88c70362a416063fe7c1f6fc9a8d6643a28971b1",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "vite ^8.3.5 + react ^19.3.1 + tailwindcss ^4.3.3",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "o8-run__o8",
+    "url": "https://github.com/o8-run/o8",
+    "sha": "3b4abba6d71d36ae2f6c33f7c1a00fc857bfd9be",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "next ^16.4.1 + react ^19.2.4",
+    "slice": "react-ts",
+    "cssInJs": false
+   },
+   {
+    "slug": "ricokahler__hacker-ui",
+    "url": "https://github.com/ricokahler/hacker-ui",
+    "sha": "58cea6d6a2d24fd0df09bb8adc2918d842ba8d2e",
+    "subdir": ".",
+    "category": "practice",
+    "stack": "webpack 4.43.0 + react 16.13.1",
+    "slice": "react-ts",
+    "cssInJs": false
+   }
+  ],
+  "refused": []
+ }
+}

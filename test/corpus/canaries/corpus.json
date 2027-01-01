@@ -1,0 +1,117 @@
+{
+ "$comment": "Local-path entries for npm run corpus -- --corpus test/corpus/canaries/corpus.json (README.md). Each is copied; the originals are never touched.",
+ "repos": [
+  {
+   "slug": "canary-css-decl",
+   "path": "./canary-css-decl",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: css-decl"
+  },
+  {
+   "slug": "canary-class",
+   "path": "./canary-class",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: class"
+  },
+  {
+   "slug": "canary-arbitrary-class",
+   "path": "./canary-arbitrary-class",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: arbitrary-class"
+  },
+  {
+   "slug": "canary-style-object",
+   "path": "./canary-style-object",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: style-object"
+  },
+  {
+   "slug": "canary-template-literal",
+   "path": "./canary-template-literal",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: template-literal"
+  },
+  {
+   "slug": "canary-styled-components",
+   "path": "./canary-styled-components",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: styled-components"
+  },
+  {
+   "slug": "canary-jsx-colour-prop",
+   "path": "./canary-jsx-colour-prop",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: jsx-colour-prop"
+  },
+  {
+   "slug": "canary-mui-sx",
+   "path": "./canary-mui-sx",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: mui-sx"
+  },
+  {
+   "slug": "canary-chakra-prop",
+   "path": "./canary-chakra-prop",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: chakra-prop"
+  },
+  {
+   "slug": "canary-vue-template",
+   "path": "./canary-vue-template",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: vue-template"
+  },
+  {
+   "slug": "canary-vue-style",
+   "path": "./canary-vue-style",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: vue-style"
+  },
+  {
+   "slug": "canary-svelte",
+   "path": "./canary-svelte",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: svelte"
+  },
+  {
+   "slug": "canary-astro",
+   "path": "./canary-astro",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: astro"
+  },
+  {
+   "slug": "canary-liquid",
+   "path": "./canary-liquid",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: liquid"
+  },
+  {
+   "slug": "canary-erb",
+   "path": "./canary-erb",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: erb"
+  },
+  {
+   "slug": "canary-html",
+   "path": "./canary-html",
+   "subdir": ".",
+   "category": "canary",
+   "stack": "canary: html"
+  }
+ ]
+}

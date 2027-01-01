@@ -1,0 +1,118 @@
+{
+ "schema": 1,
+ "about": "One planted value per construct, each in its own project beside this file. expect: caught (dna must report the value in that file) or named-unread (dna cannot read the file type yet and must say so). caught also satisfies named-unread; silent satisfies neither.",
+ "canaries": [
+  {
+   "slug": "canary-css-decl",
+   "construct": "css-decl",
+   "file": "src/badge.css",
+   "value": "#ff00aa",
+   "expect": "caught"
+  },
+  {
+   "slug": "canary-class",
+   "construct": "class",
+   "file": "src/Card.tsx",
+   "value": "bg-fuchsia-500",
+   "expect": "caught"
+  },
+  {
+   "slug": "canary-arbitrary-class",
+   "construct": "arbitrary-class",
+   "file": "src/Card.tsx",
+   "value": "#ff00aa",
+   "expect": "caught"
+  },
+  {
+   "slug": "canary-style-object",
+   "construct": "style-object",
+   "file": "src/Card.tsx",
+   "value": "#ff00aa",
+   "expect": "caught"
+  },
+  {
+   "slug": "canary-template-literal",
+   "construct": "template-literal",
+   "file": "src/Card.tsx",
+   "value": "#ff00aa",
+   "expect": "caught"
+  },
+  {
+   "slug": "canary-styled-components",
+   "construct": "styled-components",
+   "file": "src/Card.tsx",
+   "value": "#ff00aa",
+   "expect": "caught"
+  },
+  {
+   "slug": "canary-jsx-colour-prop",
+   "construct": "jsx-colour-prop",
+   "file": "src/Card.tsx",
+   "value": "#ff00aa",
+   "expect": "caught"
+  },
+  {
+   "slug": "canary-mui-sx",
+   "construct": "mui-sx",
+   "file": "src/Card.tsx",
+   "value": "#ff00aa",
+   "expect": "caught"
+  },
+  {
+   "slug": "canary-chakra-prop",
+   "construct": "chakra-prop",
+   "file": "src/Card.tsx",
+   "value": "#ff00aa",
+   "expect": "caught"
+  },
+  {
+   "slug": "canary-vue-template",
+   "construct": "vue-template",
+   "file": "src/Card.vue",
+   "value": "#ff00aa",
+   "expect": "named-unread"
+  },
+  {
+   "slug": "canary-vue-style",
+   "construct": "vue-style",
+   "file": "src/Card.vue",
+   "value": "#ff00aa",
+   "expect": "named-unread"
+  },
+  {
+   "slug": "canary-svelte",
+   "construct": "svelte",
+   "file": "src/Card.svelte",
+   "value": "#ff00aa",
+   "expect": "named-unread"
+  },
+  {
+   "slug": "canary-astro",
+   "construct": "astro",
+   "file": "src/Card.astro",
+   "value": "#ff00aa",
+   "expect": "named-unread"
+  },
+  {
+   "slug": "canary-liquid",
+   "construct": "liquid",
+   "file": "src/card.liquid",
+   "value": "#ff00aa",
+   "expect": "named-unread"
+  },
+  {
+   "slug": "canary-erb",
+   "construct": "erb",
+   "file": "src/card.html.erb",
+   "value": "#ff00aa",
+   "expect": "named-unread"
+  },
+  {
+   "slug": "canary-html",
+   "construct": "html",
+   "file": "src/card.html",
+   "value": "#ff00aa",
+   "expect": "named-unread"
+  }
+ ]
+}

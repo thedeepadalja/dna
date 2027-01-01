@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Git commit-msg hook: enforces clean public commit messages.
+set -euo pipefail
+
+MSG_FILE="$1"
+
+if grep -qiE '^Co-Authored-By:.*\b(anthropic|claude|gemini|google|openai|chatgpt|copilot|cursor|bot)\b' "$MSG_FILE"; then
+  echo "Blocked commit: remove AI Co-Authored-By trailers. Commits must stay under the repository owner's name only." >&2
+  exit 1
+fi
+
+# Allow references to the consumer filename CLAUDE.md, but block standalone AI model/tool names.
+if sed -E 's/CLAUDE\.md//g' "$MSG_FILE" | grep -qiE '\b(anthropic|claude|gemini|antigravity|sonnet|opus|haiku|openai|chatgpt)\b'; then
+  echo "Blocked commit: remove AI model or tool names from the commit message." >&2
+  exit 1
+fi
+
+if grep -qiE '(\.brain/|prompt-to-both|ptb-lead|/Users/deepadalja)' "$MSG_FILE"; then
+  echo "Blocked commit: remove private repository or local workspace paths from the commit message." >&2
+  exit 1
+fi
+
+exit 0

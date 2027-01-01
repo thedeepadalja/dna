@@ -1,0 +1,492 @@
+{
+ "schema": 1,
+ "about": "Per-repo aggregates of the 0.2.30 test: removals of the t0 findings, and the replay of the last 30 PRs. sample: the blocked PRs a grader judged (justified, partly justified, false). Not per-commit labels. Entries with \"added\": \"#569\" are replay repos added later (a t0 only, no 0.2.30 aggregates): t0 is the newest first-parent commit of the pinned history committed before 2026-01-29 (see test/corpus/README.md, PR replay).",
+ "repos": [
+  {
+   "slug": "vercel__chatbot",
+   "category": "tw4-shadcn",
+   "t0_sha": "6da09f64da84860bcef09d98c285ab4567fb5c2a",
+   "t0_date": "2025-10-09",
+   "retro": {
+    "flagged_at_t0": 29,
+    "still_present": 5,
+    "removed_by_line_edit": 14,
+    "file_deleted_or_moved": 10
+   },
+   "pr_replay": {
+    "prs_replayed": 30,
+    "prs_with_errors": 9,
+    "prs_with_warnings_only": 0
+   },
+   "sample": {
+    "sampled": 5,
+    "justified": 1,
+    "partly": 1,
+    "false": 3
+   }
+  },
+  {
+   "slug": "documenso__documenso",
+   "category": "tw3-shadcn",
+   "t0_sha": "53b01317",
+   "t0_date": "2026-01-28",
+   "retro": {
+    "flagged_at_t0": 88,
+    "still_present": 77,
+    "removed_by_line_edit": 2,
+    "file_deleted_or_moved": 9
+   },
+   "pr_replay": {
+    "prs_replayed": 30,
+    "prs_with_errors": 4,
+    "prs_with_warnings_only": 0
+   },
+   "sample": {
+    "sampled": 4,
+    "justified": 0,
+    "partly": 1,
+    "false": 3
+   }
+  },
+  {
+   "slug": "papermark__papermark",
+   "category": "tw3-shadcn",
+   "t0_sha": "b43352957642ea95ff6dd6e4ca793177401a9d32",
+   "t0_date": "2025-11-27",
+   "retro": {
+    "flagged_at_t0": 148,
+    "still_present": 140,
+    "removed_by_line_edit": 5,
+    "file_deleted_or_moved": 3
+   },
+   "pr_replay": {
+    "prs_replayed": 30,
+    "prs_with_errors": 5,
+    "prs_with_warnings_only": 10
+   },
+   "sample": {
+    "sampled": 5,
+    "justified": 0,
+    "partly": 0,
+    "false": 5
+   }
+  },
+  {
+   "slug": "shadcn-ui__ui",
+   "category": "tw4-shadcn",
+   "t0_sha": "6d467d2e1dd27d2dae5934195a5580d3658f1c13",
+   "t0_date": "2026-01-27",
+   "retro": {
+    "flagged_at_t0": 837,
+    "still_present": 562,
+    "removed_by_line_edit": 21,
+    "file_deleted_or_moved": 254
+   },
+   "pr_replay": {
+    "prs_replayed": 30,
+    "prs_with_errors": 6,
+    "prs_with_warnings_only": 1
+   },
+   "sample": {
+    "sampled": 5,
+    "justified": 0,
+    "partly": 2,
+    "false": 3
+   }
+  },
+  {
+   "slug": "elk-zone__elk",
+   "category": "other-frameworks",
+   "t0_sha": "f4895d54573649a0b91d95984da9bdb4e6700ca5",
+   "t0_date": "2026-01-20",
+   "retro": {
+    "flagged_at_t0": 8,
+    "still_present": 8,
+    "removed_by_line_edit": 0,
+    "file_deleted_or_moved": 0
+   },
+   "pr_replay": {
+    "prs_replayed": 30,
+    "prs_with_errors": 0,
+    "prs_with_warnings_only": 0
+   },
+   "sample": {
+    "sampled": 0,
+    "justified": 0,
+    "partly": 0,
+    "false": 0
+   }
+  },
+  {
+   "slug": "agustinusnathaniel__nextarter-chakra",
+   "category": "react-other-styling",
+   "t0_sha": "1d578bd",
+   "t0_date": "2026-01-28",
+   "retro": {
+    "flagged_at_t0": 0,
+    "still_present": 0,
+    "removed_by_line_edit": 0,
+    "file_deleted_or_moved": 0
+   },
+   "pr_replay": {
+    "prs_replayed": 30,
+    "prs_with_errors": 0,
+    "prs_with_warnings_only": 0
+   },
+   "sample": {
+    "sampled": 0,
+    "justified": 0,
+    "partly": 0,
+    "false": 0
+   }
+  },
+  {
+   "slug": "lobsters__lobsters",
+   "category": "server-rendered",
+   "t0_sha": "6e674230d151b88b189a977e41d9068746dcffac",
+   "t0_date": "2026-01-27",
+   "retro": {
+    "flagged_at_t0": 52,
+    "still_present": 48,
+    "removed_by_line_edit": 4,
+    "file_deleted_or_moved": 0
+   },
+   "pr_replay": {
+    "prs_replayed": 30,
+    "prs_with_errors": 2,
+    "prs_with_warnings_only": 0
+   },
+   "sample": {
+    "sampled": 2,
+    "justified": 0,
+    "partly": 0,
+    "false": 2
+   }
+  },
+  {
+   "slug": "withastro__astro.build",
+   "category": "content-static",
+   "t0_sha": "4aa21da239c41652aa8d6f54e6f7d1c239a9f41a",
+   "t0_date": "2026-01-27",
+   "retro": {
+    "flagged_at_t0": 15,
+    "still_present": 15,
+    "removed_by_line_edit": 0,
+    "file_deleted_or_moved": 0
+   },
+   "pr_replay": {
+    "prs_replayed": 30,
+    "prs_with_errors": 0,
+    "prs_with_warnings_only": 0
+   },
+   "sample": {
+    "sampled": 0,
+    "justified": 0,
+    "partly": 0,
+    "false": 0
+   }
+  },
+  {
+   "slug": "t3-oss__create-t3-turbo",
+   "category": "monorepo-ds",
+   "t0_sha": "aba3d2225c56658c6186e81af1ac3849f21c8eed",
+   "t0_date": "2025-03-06",
+   "retro": {
+    "flagged_at_t0": 17,
+    "still_present": 1,
+    "removed_by_line_edit": 0,
+    "file_deleted_or_moved": 16
+   },
+   "pr_replay": {
+    "prs_replayed": 30,
+    "prs_with_errors": 0,
+    "prs_with_warnings_only": 0
+   },
+   "sample": {
+    "sampled": 0,
+    "justified": 0,
+    "partly": 0,
+    "false": 0
+   }
+  },
+  {
+   "slug": "formbricks__formbricks",
+   "category": "tw-product",
+   "t0_sha": "7b3f841c5",
+   "t0_date": "2026-01-29",
+   "retro": {
+    "flagged_at_t0": 932,
+    "still_present": 755,
+    "removed_by_line_edit": 80,
+    "file_deleted_or_moved": 97
+   },
+   "pr_replay": {
+    "prs_replayed": 30,
+    "prs_with_errors": 3,
+    "prs_with_warnings_only": 7
+   },
+   "sample": {
+    "sampled": 3,
+    "justified": 0,
+    "partly": 1,
+    "false": 2
+   }
+  },
+  {
+   "slug": "resend__react-email",
+   "category": "email-misc",
+   "t0_sha": "a23801c5",
+   "t0_date": "2026-01-28",
+   "retro": {
+    "flagged_at_t0": 599,
+    "still_present": 599,
+    "removed_by_line_edit": 0,
+    "file_deleted_or_moved": 0
+   },
+   "pr_replay": {
+    "prs_replayed": 30,
+    "prs_with_errors": 9,
+    "prs_with_warnings_only": 4
+   },
+   "sample": {
+    "sampled": 5,
+    "justified": 0,
+    "partly": 1,
+    "false": 4
+   }
+  },
+  {
+   "slug": "calcom__cal.diy",
+   "category": "tw-product",
+   "t0_sha": "16cb9a31262e6f0751dc848ce76364417635396b",
+   "t0_date": "2026-01-28",
+   "retro": {
+    "flagged_at_t0": 306,
+    "still_present": 180,
+    "removed_by_line_edit": 10,
+    "file_deleted_or_moved": 116
+   },
+   "pr_replay": {
+    "prs_replayed": 30,
+    "prs_with_errors": 3,
+    "prs_with_warnings_only": 0
+   },
+   "sample": {
+    "sampled": 3,
+    "justified": 0,
+    "partly": 0,
+    "false": 3
+   }
+  },
+  {
+   "slug": "Kiranism__next-shadcn-dashboard-starter",
+   "category": "tw4-shadcn",
+   "t0_sha": "532be1526599b5d739c29f2c98f695f952e08b44",
+   "t0_date": "2026-01-28",
+   "added": "#569"
+  },
+  {
+   "slug": "satnaing__shadcn-admin",
+   "category": "tw4-shadcn",
+   "t0_sha": "d86ee05a0667ad5b72b8119affa2a0b11cc27fad",
+   "t0_date": "2025-12-17",
+   "added": "#569"
+  },
+  {
+   "slug": "arhamkhnz__next-shadcn-admin-dashboard",
+   "category": "tw4-shadcn",
+   "t0_sha": "d679b2ebeadc1be107bbda8d61f030b390446d61",
+   "t0_date": "2026-01-28",
+   "added": "#569"
+  },
+  {
+   "slug": "shadcn-ui__taxonomy",
+   "category": "tw3-shadcn",
+   "t0_sha": "651f984e52edd65d40ccd55e299c1baeea3ff017",
+   "t0_date": "2023-04-29",
+   "added": "#569"
+  },
+  {
+   "slug": "dubinc__dub",
+   "category": "tw3-shadcn",
+   "t0_sha": "0fcb738df541aedfbc25f6b96988586ea6573216",
+   "t0_date": "2026-01-28",
+   "added": "#569"
+  },
+  {
+   "slug": "thefixer3x__sync-plan-flow",
+   "category": "ai-builder",
+   "t0_sha": "4b5634d0227277b6ced784151706b2b2ce355ca0",
+   "t0_date": "2025-07-08",
+   "added": "#569"
+  },
+  {
+   "slug": "prajwal07-pro__study-zen-vision-main",
+   "category": "ai-builder",
+   "t0_sha": "fc01a61e6267d5e2679381e39901cc7cdec44aed",
+   "t0_date": "2025-10-18",
+   "added": "#569"
+  },
+  {
+   "slug": "langfuse__langfuse",
+   "category": "tw-product",
+   "t0_sha": "2bd7d3ae7882b22024c54c0226b4e81f072a215b",
+   "t0_date": "2026-01-28",
+   "added": "#569"
+  },
+  {
+   "slug": "mickasmt__next-saas-stripe-starter",
+   "category": "tw-product",
+   "t0_sha": "a78d130af7e04d0250d65c67f217976f7eb3adc2",
+   "t0_date": "2024-07-26",
+   "added": "#569"
+  },
+  {
+   "slug": "diced__zipline",
+   "category": "react-other-styling",
+   "t0_sha": "2ba1da1671b8c9ef6374a97af59b3f636af90dd7",
+   "t0_date": "2026-01-22",
+   "added": "#569"
+  },
+  {
+   "slug": "styled-components__styled-components-website",
+   "category": "react-other-styling",
+   "t0_sha": "78b1ac60067c27fc0fe27db14a9750c821863385",
+   "t0_date": "2026-01-10",
+   "added": "#569"
+  },
+  {
+   "slug": "umami-software__umami",
+   "category": "react-other-styling",
+   "t0_sha": "860e6390f14e7572b27d3ea1230258cff8c9bc96",
+   "t0_date": "2025-12-11",
+   "added": "#569"
+  },
+  {
+   "slug": "seek-oss__braid-design-system",
+   "category": "react-other-styling",
+   "t0_sha": "0d6c869363759fa112b109ec640641ae9188c6a3",
+   "t0_date": "2026-01-27",
+   "added": "#569"
+  },
+  {
+   "slug": "realworld-apps__angular-realworld-example-app",
+   "category": "other-frameworks",
+   "t0_sha": "aa963af30dd8ac0f48801a9285f6fec0ad5b8b89",
+   "t0_date": "2026-01-28",
+   "added": "#569"
+  },
+  {
+   "slug": "solidjs__solid-site",
+   "category": "other-frameworks",
+   "t0_sha": "21b481270f14eae30a596adee399a23517d51666",
+   "t0_date": "2025-09-23",
+   "added": "#569"
+  },
+  {
+   "slug": "remix-run__remix-website",
+   "category": "other-frameworks",
+   "t0_sha": "3c374c957caa8ef503316731e5accc3d5f29e0c6",
+   "t0_date": "2026-01-23",
+   "added": "#569"
+  },
+  {
+   "slug": "satnaing__astro-paper",
+   "category": "content-static",
+   "t0_sha": "f3005328e548805226aba54414122c7174645e83",
+   "t0_date": "2026-01-14",
+   "added": "#569"
+  },
+  {
+   "slug": "shuding__nextra",
+   "category": "content-static",
+   "t0_sha": "81c29fd31b5a59dfec40733184da51b71a8c7ffd",
+   "t0_date": "2025-12-31",
+   "added": "#569"
+  },
+  {
+   "slug": "gohugoio__hugoDocs",
+   "category": "content-static",
+   "t0_sha": "80a9139f482f0cceb3f1f2d516182dfbd25dd5d7",
+   "t0_date": "2026-01-28",
+   "added": "#569"
+  },
+  {
+   "slug": "daattali__beautiful-jekyll",
+   "category": "content-static",
+   "t0_sha": "476d4a4144bdc62cc57f5d69f72903d299a7c0df",
+   "t0_date": "2025-03-23",
+   "added": "#569"
+  },
+  {
+   "slug": "11ty__docs",
+   "category": "content-static",
+   "t0_sha": "2b5ff63f4fdc262714ab809df8161df59f2a5ac2",
+   "t0_date": "2026-01-28",
+   "added": "#569"
+  },
+  {
+   "slug": "gatsbyjs__gatsby-starter-blog",
+   "category": "content-static",
+   "t0_sha": "addcabbe1c56c4aa1bf48ec7d7bc7f4188f41265",
+   "t0_date": "2025-12-22",
+   "added": "#569"
+  },
+  {
+   "slug": "basecamp__once-campfire",
+   "category": "server-rendered",
+   "t0_sha": "dde94b06ed656485baff58896e36863f329f2004",
+   "t0_date": "2026-01-16",
+   "added": "#569"
+  },
+  {
+   "slug": "BookStackApp__BookStack",
+   "category": "server-rendered",
+   "t0_sha": "ff59bbdc0780d0ac5e197ce16b99713b36a6ade8",
+   "t0_date": "2026-01-24",
+   "added": "#569"
+  },
+  {
+   "slug": "django__djangoproject.com",
+   "category": "server-rendered",
+   "t0_sha": "19e2eac216f0877aeb9253fe75b8a15e61086792",
+   "t0_date": "2026-01-27",
+   "added": "#569"
+  },
+  {
+   "slug": "WordPress__wporg-main-2022",
+   "category": "server-rendered",
+   "t0_sha": "9e2ca9bd6687197552951d10ef275966ff7fd0cd",
+   "t0_date": "2026-01-27",
+   "added": "#569"
+  },
+  {
+   "slug": "twbs__examples",
+   "category": "server-rendered",
+   "t0_sha": "734d1e49da5e167410903cbf4599af479e1f7414",
+   "t0_date": "2026-01-28",
+   "added": "#569"
+  },
+  {
+   "slug": "jgthms__bulma",
+   "category": "server-rendered",
+   "t0_sha": "210b6f03b7e0a7fe18341d860bab0f5b3ea308f3",
+   "t0_date": "2026-01-26",
+   "added": "#569"
+  },
+  {
+   "slug": "mdn__beginner-html-site-styled",
+   "category": "server-rendered",
+   "t0_sha": "bf7d481fdbe7141c96b5bdcb2a828efce0fe6965",
+   "t0_date": "2025-11-18",
+   "added": "#569"
+  },
+  {
+   "slug": "mjmlio__email-templates",
+   "category": "email-misc",
+   "t0_sha": "635cb4207d97e34f4b22084a2f404e1ca0a7dc19",
+   "t0_date": "2025-12-08",
+   "added": "#569"
+  }
+ ]
+}
