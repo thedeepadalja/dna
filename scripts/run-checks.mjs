@@ -263,10 +263,13 @@ function run(name, { buffered }) {
     // node running this file; anything else goes through the shell, as `npm run` does.
     const direct = /^node(\s+[\w./:=-]+)+$/.test(command) ? command.split(/\s+/).slice(1) : null
     const stdio = ['inherit', outFd, buffered ? errFd : 'inherit']
+    // Never leak outer CI sharding into child check scripts (such as run-checks-* self-tests).
+    const childEnv = { ...process.env }
+    delete childEnv.DNA_CHECK_SHARD
     try {
       rec.child = direct
-        ? spawn(process.execPath, direct, { cwd: PKG_DIR, stdio, detached: GROUPS })
-        : spawn(command, { cwd: PKG_DIR, stdio, shell: true, detached: GROUPS })
+        ? spawn(process.execPath, direct, { cwd: PKG_DIR, stdio, detached: GROUPS, env: childEnv })
+        : spawn(command, { cwd: PKG_DIR, stdio, shell: true, detached: GROUPS, env: childEnv })
     } catch (e) {
       rec.cleanup()
       startError(startFailure(e))
