@@ -13,21 +13,17 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
-  publish:
-    name: Verify and publish @calibrate-ds/dna
+  gates:
+    name: Version, lint, and safety gates
     runs-on: ubuntu-latest
-    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
-      - name: Upgrade npm for OIDC Trusted Publishing
-        run: npm install -g npm@latest && npm --version
       - name: Verify version matches trigger
         run: |
           PKG_VER=$(node -p "require('./package.json').version")
@@ -44,8 +40,58 @@ jobs:
             fi
           fi
       - run: npm ci
-      - run: npm run check:public-safety
+      - run: node scripts/pack-manifest.mjs check
+      - run: node scripts/license-gate.mjs
+      - run: node scripts/deps-gate.mjs
       - run: npm run check:generic
+      - run: npm run check:public-safety
       - run: npm run check:lint
+
+  verify:
+    name: Verify tests (Node ${{ matrix.node }}, shard ${{ matrix.shard }})
+    needs: gates
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["18.17.0", "22"]
+        shard: ["1/4", "2/4", "3/4", "4/4"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+        env:
+          DNA_CHECK_SHARD: ${{ matrix.shard }}
+
+  publish:
+    name: Publish @calibrate-ds/dna with OIDC provenance
+    needs: [gates, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: node scripts/pack-manifest.mjs check
+      - run: node scripts/license-gate.mjs
+      - run: node scripts/deps-gate.mjs
+      - name: Upgrade npm to v11 for OIDC Trusted Publishing
+        run: npm install -g npm@11 && npm --version
+      - name: Strip repo-only scripts before pack
+        run: |
+          node scripts/pack-manifest.mjs strip
+          node -e "const p = require('./package.json'); if ('test' in (p.scripts || {})) { console.error('Unstripped manifest'); process.exit(1); }"
       - name: Publish with OIDC provenance
-        run: npm publish --provenance --access public
+        run: npm publish --provenance --access public --ignore-scripts
+      - name: Restore package.json
+        if: always()
+        run: node scripts/pack-manifest.mjs restore
