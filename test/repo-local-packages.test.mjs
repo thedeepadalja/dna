@@ -193,7 +193,8 @@ else {
   }
 }
 const yarn = spawnSync('yarn', ['--version'], { cwd: tmp, encoding: 'utf8', shell: process.platform === 'win32', env })
-if (yarn.status !== 0 || !/^1\./.test(yarn.stdout.trim())) console.log(`  - [B yarn 1] skipped: yarn 1 is not runnable here (${(yarn.stdout + yarn.stderr).trim().split('\n').pop() || 'not found'})`)
+// yarn not on PATH: spawnSync gives null for both streams
+if (yarn.status !== 0 || !/^1\./.test((yarn.stdout ?? '').trim())) console.log(`  - [B yarn 1] skipped: yarn 1 is not runnable here (${((yarn.stdout ?? '') + (yarn.stderr ?? '')).trim().split('\n').pop() || 'not found'})`)
 else {
   const root = project(path.join(tmp, 'yarn1-tarball'), { devDependencies: { typescript: 'file:./ts.tgz' } })
   const { src, ok, why } = sources(root)

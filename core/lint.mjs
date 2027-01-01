@@ -1684,12 +1684,12 @@ function eachLineOf(p, readBytes, onLine) {
   } finally { fs.closeSync(fd) }
 }
 
-export function readJsonlTolerant(p, { readBytes = LEDGER_READ_BYTES, withLines = false } = {}) {
-  if (!fs.existsSync(p)) return { entries: [], malformed: [], ...(withLines ? { lines: [] } : {}) }
+/** Collects ledger lines fed to `onLine` in file order; `done()` gives `{ entries, malformed }`. */
+function jsonlCollector(withLines) {
   // #361 — `withLines`: `lines[i]` is the 1-based line `entries[i]` was read from, so a reader can name it
   const entries = [], malformed = [], lines = []
   let i = -1
-  eachLineOf(p, readBytes, (text) => {
+  const onLine = (text) => {
     i++
     let rawLine = text
     if (i === 0 && rawLine.charCodeAt(0) === 0xfeff) rawLine = rawLine.slice(1) // strip UTF-8 BOM — not malformed
@@ -1704,8 +1704,21 @@ export function readJsonlTolerant(p, { readBytes = LEDGER_READ_BYTES, withLines 
     }
     entries.push(parsed)
     lines.push(i + 1)
-  })
-  return { entries, malformed, ...(withLines ? { lines } : {}) }
+  }
+  return { onLine, done: () => ({ entries, malformed, ...(withLines ? { lines } : {}) }) }
+}
+
+export function readJsonlTolerant(p, { readBytes = LEDGER_READ_BYTES, withLines = false } = {}) {
+  const c = jsonlCollector(withLines)
+  if (fs.existsSync(p)) eachLineOf(p, readBytes, c.onLine)
+  return c.done()
+}
+
+/** `readJsonlTolerant` for text already read (an old ledger, read once from its own descriptor). */
+export function parseJsonlTolerant(text, { withLines = false } = {}) {
+  const c = jsonlCollector(withLines)
+  for (const line of text.split('\n')) c.onLine(line)
+  return c.done()
 }
 
 // Git conflict markers — a malformed line starting with one of these gets a specific,
