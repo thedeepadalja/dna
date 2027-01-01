@@ -90,8 +90,8 @@ jobs:
         run: |
           node scripts/pack-manifest.mjs strip
           node -e "const p = require('./package.json'); if ('test' in (p.scripts || {})) { console.error('Unstripped manifest'); process.exit(1); }"
-      - name: Publish with OIDC provenance
-        run: npm publish --provenance --access public --ignore-scripts
+      - name: Stage release with OIDC provenance (requires maintainer 2FA approval on npmjs.com)
+        run: npm stage publish --provenance --access public --ignore-scripts
       - name: Restore package.json
         if: always()
         run: node scripts/pack-manifest.mjs restore
