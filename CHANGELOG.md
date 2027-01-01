@@ -2,7 +2,7 @@
 
 Dates are npm publish dates (UTC) for `@calibrate-ds/dna`. A version marked `not published` was never put on npm under this name (or not yet): its date is when it was merged, and its changes first ship in the next version that is published.
 
-## 0.2.46 — not published
+## 0.2.46 — 2027-01-01
 **Licensed under MIT, ships its own TypeScript 5 for TypeScript 7 and plain JavaScript projects, resolves declared CSS length variables, reports built-in size classes on closed type axes, preserves scoped allows on refresh, and catches exact thin-wrapper copies again.**
 
 **MIT license and public source repository**
