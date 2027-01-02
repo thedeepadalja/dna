@@ -47,7 +47,7 @@ import { createLearner, smallRepoLine, readLearnConfig } from './learn.mjs' // #
 import { generatedMatcher, generatedLine, generatedMarker, bundledKind, bundledLine, readBundledConfig, bundledBaseMatcher, bundledJudgedLine } from './generated.mjs' // #640, #694
 import { renderTargetMatcher, renderTargetsLine } from './render-targets.mjs' // #639
 import { sourcePathRefusal, modeRefusal, outsideRenames, renameHunks, movedInLine, shownName } from './moved-in.mjs' // #642
-import { BLOCK_POLICY, NOT_CONFIDENT, PRESENT_AT_BASE, FREQUENT, FREQUENT_USE, readBlockPolicy, blockNote, blockPolicyLine, valueKeyOf, valueKeys } from './block-policy.mjs' // #658, #643
+import { BLOCK_POLICY, NOT_CONFIDENT, PRESENT_AT_BASE, FREQUENT, FREQUENT_USE, OPTICAL_NUDGE, SELF_CANCELING, markSelfCanceling, readBlockPolicy, blockNote, blockPolicyLine, valueKeyOf, valueKeys } from './block-policy.mjs' // #658, #643, #4
 import { baseDeclarations, combineVerdicts, declaredInChangeLine, declarationsToReport, changeAdded, keysAsData, IN_CHANGE, AGAINST_BASE } from './declared-in-change.mjs' // #618
 import { testFileKind, testFilesLine, readTestFilesConfig } from './test-files.mjs' // #641
 import { findVendored, vendoredMatcher, isLibraryFinding, vendoredLine, unresolvedLine, readVendoredConfig } from './vendored.mjs' // #589
@@ -2973,7 +2973,8 @@ async function lintIn({ root = process.cwd(), audit = false, base = 'HEAD', conf
     return 'warn'
   }
   // the reported warnings it held (an existing finding is listed apart and not counted)
-  const blockSeenOf = () => ({ notConfident: warns.filter((e) => e.blockPolicy === NOT_CONFIDENT).length, presentAtBase: warns.filter((e) => e.blockPolicy === PRESENT_AT_BASE).length, frequent: warns.filter((e) => e.blockPolicy === FREQUENT).length })
+  const held = (why) => warns.filter((e) => e.blockPolicy === why).length
+  const blockSeenOf = () => ({ notConfident: held(NOT_CONFIDENT), presentAtBase: held(PRESENT_AT_BASE), frequent: held(FREQUENT), ...(held(OPTICAL_NUDGE) ? { opticalNudge: held(OPTICAL_NUDGE) } : {}), ...(held(SELF_CANCELING) ? { selfCanceling: held(SELF_CANCELING) } : {}) })
   // the level of finding `v` at `ev`: an error the judge marked not confident is a warning
   const policyLevel = (level, v, ev) => (level === 'error' && blockPolicy && v[BLOCK_POLICY] && !ev.declaredInChange ? holdForPolicy(ev, v[BLOCK_POLICY], v[FREQUENT_USE]) : level)
   const vendoredProblem = vendoredLib?.problem ?? null
@@ -3250,6 +3251,7 @@ async function lintIn({ root = process.cwd(), audit = false, base = 'HEAD', conf
       const own = (irItems.classStrings ?? []).filter((cs) => lineScope === 'ALL' || lineScope.has(cs.line))
       if (own.length) { for (const cs of own) utilStrings.push({ file, ...cs }); utilFiles.set(file, { src, lines, blocks }) }
     }
+    if (learnedEngine) markSelfCanceling(irItems, irItems.classStrings) // #4
     for (const d of [...irItems, ...(fontPropItems.get(file) ?? [])]) {
       if (lineScope !== 'ALL' && !lineScope.has(d.line)) continue
       if (learnedEngine && d[BOUND]?.definition) { const def = d[BOUND].definition; const m = def === THEME_DEFINITION ? themeDefinitionsNotLinted : def === ROOT_DEFINITION || def === THEME_STYLESHEET || def === THEME_CALL_DEFINITION ? shapeDefinitionsNotLinted : definitionsNotLinted; m.set(file, (m.get(file) ?? 0) + 1); continue } // #537, #570, #694
@@ -3633,9 +3635,9 @@ async function lintIn({ root = process.cwd(), audit = false, base = 'HEAD', conf
   const logBlockPolicy = () => {
     const blockSeen = blockSeenOf()
     if (blockPolicy?.problem) dnaLog(`  ⚠ ${blockPolicy.problem}`)
-    if (blockSeen.notConfident || blockSeen.presentAtBase || blockSeen.frequent) dnaLog(`  ℹ ${blockPolicyLine({ block: blockPolicy.block, ...blockSeen })}`)
+    if (Object.values(blockSeen).some(Boolean)) dnaLog(`  ℹ ${blockPolicyLine({ block: blockPolicy.block, ...blockSeen })}`)
   }
-  const blockPolicyResult = (blockSeen = blockSeenOf()) => (blockPolicy && (blockPolicy.problem || blockSeen.notConfident || blockSeen.presentAtBase || blockSeen.frequent) ? { blockPolicy: { block: blockPolicy.block, notConfident: blockSeen.notConfident, presentAtBase: blockSeen.presentAtBase, frequent: blockSeen.frequent, ...(blockPolicy.problem ? { problem: blockPolicy.problem } : {}) } } : {})
+  const blockPolicyResult = (blockSeen = blockSeenOf()) => (blockPolicy && (blockPolicy.problem || Object.values(blockSeen).some(Boolean)) ? { blockPolicy: { block: blockPolicy.block, ...blockSeen, ...(blockPolicy.problem ? { problem: blockPolicy.problem } : {}) } } : {})
   const logGenerated = () => { if (generatedFiles.length || generatedOwn.length) dnaLog(`  ℹ ${generatedLine({ files: generatedFiles, library: generatedFound.length, own: generatedOwn })}`) }
   const generatedResult = () => (generatedFiles.length || generatedOwn.length ? { generated: { files: generatedFiles, libraryCount: generatedFound.length, library: generatedFound.map(({ file, line, rule, value, severity }) => ({ file, line, rule, value, severity })), own: generatedOwn } } : {})
   // the vendored files this run read: matched to a registry component, or the project's own (with why)

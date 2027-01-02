@@ -133,7 +133,7 @@ function rawValueOn(cfg) {
  * so a change cannot make its own value frequent) shows at least `FREQUENT_NEAR_MISS.uses` times in
  * at least `.files` files: `{ uses, files, near }` (`near`: that declared value), else null. #702 —
  * the declared value need not be the closest target: when a convention is nearer (`v.near`), the
- * declared one in range is `v.nearDeclared`. A near miss with only a convention in range is not one:
+ * declared one in range is `v.nearDeclared`, and it may be another theme's (#4). A near miss with only a convention in range is not one:
  * a value that frequent would be a convention itself unless a declared value kept it out.
  */
 function frequentUse(kind, value, v, tiers) {

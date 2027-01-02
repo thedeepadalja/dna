@@ -356,6 +356,7 @@
     "check:staleness-one-test-723": "node test/staleness-one-test-723.test.mjs",
     "check:block-policy": "node test/block-policy.test.mjs",
     "check:frequent-near-miss": "node test/frequent-near-miss.test.mjs",
+    "check:false-block-reduction": "node test/false-block-reduction.test.mjs",
     "check:output-escape-704": "node test/output-escape-704.test.mjs",
     "test": "node scripts/run-checks.mjs",
     "corpus": "node test/corpus/run.mjs",

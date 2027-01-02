@@ -1976,13 +1976,25 @@ cries wolf gets switched off, so only findings dna is confident about block:
   ones, `.dna/usage.json` as it was before the run (written by `dna start` and `dna check --audit --record`),
   never the run's own: a change that sprays a new near miss across many files still blocks in a
   diff, the hook and an `--audit`, and a project with no `.dna/usage.json` holds none. A near miss with
-  only a convention in range is not held this way. The threshold is set from a blind grade of 28 unseen
+  only a convention in range is not held this way; one whose declared neighbour is another theme's is (#4). The threshold is set from a blind grade of 28 unseen
   repositories (ADR-0006 §2): every real drift there was used at most 6 times in at most 2 files.
 
-Each held finding carries `blockPolicy: "not-confident"`, `"present-at-base"` or `"frequent"` in
-`--json` (a `"frequent"` one also `frequentUse: { uses, files, near }`); one
+- **Optical nudges (#4).** A confident near miss on spacing under **1px**, or of **1.5px**, either way
+  (`mt-[0.5px]`, `mr-[-1.5px]`), is a **warning**: `(warning: an optical nudge, under 1px or 1.5px)`.
+  Only spacing: `text-[11.5px]`, `rounded-[3.5px]` and `p-[13.5px]` still block.
+- **A margin and a padding that cancel each other out (#4).** In one class string, a negative margin
+  and a padding of the same length, on the same side and with the same variants (`-mr-[7px] pr-[7px]`,
+  `mx-[-6px] px-[6px]`, `md:-m-[7px] md:p-[7px]`), move nothing: both are **warnings**, `(warning: this
+  margin and padding cancel each other out)`. One of them alone, another length, side (`-mx-` beside
+  `pr-`) or variant, or the two in separate strings (two arguments of `cn(…)`) still blocks. In a
+  stylesheet's own declarations a spacing near miss is never a confident block, paired or not.
+
+A value used often is named so first. `"block": "all"` and an axis closed at `error` (`learn.closed`) block all of these.
+
+Each held finding carries `blockPolicy: "not-confident"`, `"present-at-base"`, `"frequent"`,
+`"optical-nudge"` or `"self-canceling"` in `--json` (a `"frequent"` one also `frequentUse: { uses, files, near }`); one
 `ℹ block policy (#658): …` line counts them, and the result (and `check --json`) carries
-`blockPolicy: { block, notConfident, presentAtBase, frequent, problem? }` when any was held or the
+`blockPolicy: { block, notConfident, presentAtBase, frequent, opticalNudge?, selfCanceling?, problem? }` when any was held or the
 config value is wrong.
 
 **Near-miss targets (#588).** A declared value is a target however rarely it is used (except the
