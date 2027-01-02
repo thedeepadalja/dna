@@ -12,7 +12,7 @@ import { toPx, normColor } from './style-syntax.mjs'
 import { isColorForm, decodeArbitrarySpaces, isRelativeColorSyntax, relativeColorOriginToken, RELATIVE_COLOR_REASON } from './color-forms.mjs'
 import { firstStrictVarRefName } from './custom-props.mjs'
 import { fontStack, arbitraryFontFamily } from './fonts.mjs'
-import { splitVariants, splitModifiers } from './class-names.mjs'
+import { splitVariants, splitModifiers, stripClassPrefix } from './class-names.mjs'
 import { factOf } from './fact.mjs'
 import { fontItem } from './css-values.mjs'
 
@@ -80,7 +80,9 @@ export function variantsOfLabel(raw) {
 
 /** One class token → its fact (or null if it is not design-relevant). Tailwind knowledge; no
  *  model (#518): a class whose meaning depends on the design system (`text-sm`, `bg-brand`) is a
- *  `ref` fact naming the value it asks for. `opts.fonts` — read a font-family class (#284). */
+ *  `ref` fact naming the value it asks for. `opts.fonts` — read a font-family class (#284).
+ *  `opts.classPrefix` (#2): the project's Tailwind 3 class prefix: a class is read without it and
+ *  keeps it in its label, and a class that does not carry it is no utility (null). */
 export function readClass(cls, ctx, opts = {}) {
   ctx = { ...ctx, origin: 'class' } // rules treat Tailwind classes and CSS decls differently
   // #291 — the variants are no part of what the class IS, but they are part of how it is
@@ -104,6 +106,10 @@ export function readClass(cls, ctx, opts = {}) {
   cls = (shaped ? mods.body : split.rest).replace(/\/\d+$/, '') // strip variants + opacity
   if (!cls || cls.startsWith('[')) return null
   const label = shaped ? written : variants + cls
+  if (opts.classPrefix) {
+    cls = stripClassPrefix(cls, opts.classPrefix)
+    if (!cls) return null
+  }
   const mk = (o) => ({ ...ctx, raw: label, isToken: false, isLiteral: false, ...o })
   const fact = (item, prop, more = {}) => factOf(item, prop, 'class', { variants, ...more })
   // #518 — what the system is asked about this class, in the old `classifyClass`'s order

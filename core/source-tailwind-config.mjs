@@ -20,17 +20,18 @@
  * config does not replace, each entry with `source: 'tailwind-default'`.
  */
 import fs from 'node:fs'
-import { resolutionProblem, escapeName, readProjectBytes, UnsafeFileError } from './safe-read.mjs'
+import { resolutionProblem, escapeName, readProjectBytes, readText, readJsonGuarded, repoTop, MAX_PACKAGE_JSON, UnsafeFileError } from './safe-read.mjs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { THEME_SECTION_NOT_READ, THEME_KEY_FAILS } from './theme-sections.mjs'
 import { evaluateThemeSections, fileHash } from './theme-isolate.mjs'
 import { isModuleSyntaxRefusal } from './module-syntax.mjs'
 import { execConfigEnabled, announceConfigExecution, EXEC_DISABLED_DETAIL } from './exec-config.mjs'
-import { toPx } from './style-syntax.mjs'
+import { toPx, parseStylesheet, STYLESHEET_PARSE_LIMIT_BYTES } from './style-syntax.mjs'
 import { themeFontStack } from './fonts.mjs'
 import { DEFAULT_AXES, tailwindDefaults } from './source-tailwind-defaults.mjs'
-import { readTailwind3 } from './tailwind-version.mjs'
+import { readTailwind3, installedTailwindMajor, declaresTailwind4Build } from './tailwind-version.mjs'
+import { activeTypescript, loadTypescript } from './ts-capability.mjs'
 export { THEME_SECTION_NOT_READ, THEME_KEY_FAILS }
 
 // #663 — `values` (optional): each colour name → `{ value, key }`, the leaf as the theme writes it
@@ -240,7 +241,7 @@ export async function loadTokenConfig(files, root, { onImported, announce = true
     const tw = namespace.default
     // #324 — any call of the config's theme functions happens in that worker
     const { theme, unread, failing } = await evaluateThemeSections(tw, mergeThemeExtend, { file: twPath, namespace, importMs, hash, ...(onImported ? { onPlan: (plan) => onImported(plan, importMs) } : {}) })
-    return { path: twPath, file, loaded: true, theme, notRead, sectionsNotRead: unread, keysFailing: failing, darkMode: readDarkModeSetting(tw), ...(own ? { themeOwn: readThemeOwn(tw) } : {}) }
+    return { path: twPath, file, loaded: true, theme, notRead, sectionsNotRead: unread, keysFailing: failing, darkMode: readDarkModeSetting(tw), ...prefixField(readPrefixSetting(tw)), ...(own ? { themeOwn: readThemeOwn(tw) } : {}) }
   } catch (e) {
     return { path: twPath, file, loaded: false, reason: CONFIG_LOAD_ERROR, detail: describeConfigError(e, twPath, root), notRead }
   }
@@ -277,6 +278,383 @@ function readDarkModeSetting(tw) {
   } catch (e) {
     return { error: e?.message ?? String(e) }
   }
+}
+
+// ── the class prefix (#2) ─────────────────────────────────────────────────────
+
+/** The skip reason of a Tailwind 3 `prefix` dna could not read (`themeConfigSkips`, core/model.mjs). */
+export const CLASS_PREFIX_NOT_READ = 'class-prefix-not-read'
+
+const prefixField = (prefix) => (prefix ? { prefix } : {})
+/** What a config says of its `prefix`, when it is neither `{ value }` nor `{ why }` (it sets one dna
+ *  could not read): it plainly sets none, or dna cannot see all of what sets it. */
+const NO_PREFIX = Object.freeze({ none: true })
+const UNSEEN = Object.freeze({ unseen: true })
+/** The config's `prefix` as it loaded, or its nearest preset's, as Tailwind reads it: the config first
+ *  (`exports.default` when it has one), then its presets, the last one first, and the first that has
+ *  the key decides, also when it is `undefined`. `{ value }`, `{ why }` when it is no string or reading
+ *  it throws, `UNSEEN` when only a preset written as a function (never called) could set it, or null
+ *  when nothing has it. */
+function readPrefixSetting(tw) {
+  const seen = new Set() // a preset listed twice, or inside itself, is read once
+  const read = (c) => {
+    if (typeof c === 'function') return UNSEEN
+    if (c == null || typeof c !== 'object' || seen.has(c)) return null
+    seen.add(c)
+    if (Object.prototype.hasOwnProperty.call(c, 'prefix')) {
+      const value = c.prefix
+      if (value == null) return NO_PREFIX
+      return typeof value === 'string' ? { value } : { why: `it is a ${typeof value}, not a string` }
+    }
+    let unseen = null
+    if (Array.isArray(c.presets)) for (const p of [...c.presets].reverse()) { const r = read(p); if (r?.unseen) unseen = r; else if (r) return r }
+    return unseen
+  }
+  try {
+    return read(tw?.default ?? tw)
+  } catch {
+    return { why: 'reading it throws' }
+  }
+}
+
+/** The config's `prefix` read from its source, which is never run:
+ *   - `{ value }`: a string written in the exported object or a preset of it (through `as` / `satisfies`,
+ *     a `const` of the file, a spread of an object of the file);
+ *   - `{ why }`: the file sets it in a way only running it can tell (computed, in one branch, in a
+ *     function call, assigned to the object later);
+ *   - `{ none: true }`: every part of the exported object is in the file and none sets it;
+ *   - `{ unseen: true }`: none seen, and something in or outside the file could set it.
+ *  The plain answers, `value` and `none`, are given only when every use of each object they rest on is
+ *  one this knows to leave it alone (`isHarmless`, or the place it was read at). An object used in any
+ *  other way, such as passed to a function, can be changed there. Each name is read once, so the
+ *  cost is linear in the file. */
+export function staticPrefixSetting(ts, file, text) {
+  const ext = path.extname(file)
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, /^\.[cm]?ts$/.test(ext) ? ts.ScriptKind.TS : ts.ScriptKind.JSX)
+  // what does not parse is no config: the failed load names it
+  if (sf.parseDiagnostics?.length) return UNSEEN
+  const K = ts.SyntaxKind
+  const OTHER = { why: 'it is not a plain string written in the file' }
+  const IN_CALL = { why: 'the config is the result of a function call, which can change it' }
+  const CHANGED = { why: 'something after it in the file can change it' }
+  const NO_PRESET = Object.freeze({ none: true }) // the object has `presets`, and none of them has a prefix
+  const isSet = (s) => s?.value !== undefined || s?.why !== undefined
+  // an object as what its `prefix` and its `presets` say, null when it has no such key, and whether it
+  // has a `default`, which Tailwind takes in place of `module.exports`
+  const empty = { own: null, presets: null, inner: false }
+  const unseen = { own: UNSEEN, presets: UNSEEN, inner: false }, other = { ...empty, own: OTHER }
+  /** `next` written after `was`. An empty prefix that may have changed is as unknown as none would be. */
+  const over = (was, next) => (next === null ? was : next === UNSEEN && isSet(was) && was.value !== '' ? CHANGED : next)
+  const sets = (o) => isSet(o.own) || isSet(o.presets)
+  /** Sets one that is not `''`: a function handed an empty prefix is one handed none. */
+  const warns = (o) => [o.own, o.presets].some((s) => s?.why !== undefined || !!s?.value)
+  const settle = ({ own, presets }) => (own === UNSEEN ? (isSet(presets) ? OTHER : UNSEEN) : own ?? (presets === NO_PRESET ? NO_PREFIX : presets) ?? NO_PREFIX)
+  /** One of several objects, and which one is not known. */
+  const oneOf = (list) => (list.some(sets) ? other : list.every((o) => o.own === list[0].own && o.presets === list[0].presets) ? { ...list[0], inner: list.some((o) => o.inner) } : unseen)
+  const unwrap = (e) => {
+    while (e && (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isNonNullExpression(e) || ts.isTypeAssertionExpression?.(e) || ts.isSatisfiesExpression?.(e) || ts.isAwaitExpression(e))) e = e.expression
+    return e
+  }
+  const isAssignment = (e) => ts.isBinaryExpression(e) && e.operatorToken.kind >= K.FirstAssignment && e.operatorToken.kind <= K.LastAssignment
+
+  // ── the file's top-level names
+  const names = new Map() // name → { init, fixed, node }
+  for (const st of sf.statements) {
+    if (ts.isVariableStatement(st)) {
+      const fixed = (st.declarationList.flags & ts.NodeFlags.Const) !== 0
+      for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name)) names.set(d.name.text, { init: d.initializer, fixed, node: d.name })
+    } else if (ts.isFunctionDeclaration(st) && st.name) names.set(st.name.text, { init: st, fixed: true, node: st.name })
+  }
+  const texts = new Map()
+  /** A value read as text: `{ value }`, `NO_PREFIX` for `undefined` and `null`, else `OTHER`. */
+  const textOf = (e) => {
+    e = unwrap(e)
+    if (!e) return OTHER
+    if (ts.isStringLiteralLike(e)) return { value: e.text }
+    if (e.kind === K.NullKeyword) return NO_PREFIX
+    if (!ts.isIdentifier(e)) return OTHER
+    if (e.text === 'undefined') return NO_PREFIX
+    if (!texts.has(e.text)) {
+      texts.set(e.text, OTHER) // a name defined by itself
+      const c = names.get(e.text)
+      if (c?.fixed) texts.set(e.text, textOf(c.init))
+    }
+    return texts.get(e.text)
+  }
+  /** `{ on, key }` of `on.key` / `on['key']`; `key` null when it is not written there. */
+  const member = (e) => {
+    e = unwrap(e)
+    if (e && ts.isPropertyAccessExpression(e)) return { on: unwrap(e.expression), key: e.name.text }
+    if (e && ts.isElementAccessExpression(e)) return { on: unwrap(e.expression), key: textOf(e.argumentExpression).value ?? null }
+    return null
+  }
+  const EXPORTS = 'module.exports' // no name of a variable
+  /** The name an object is known by: a variable's, `EXPORTS`, or null. */
+  const nameOfObject = (e) => {
+    if (e && ts.isIdentifier(e)) return e.text === 'exports' ? EXPORTS : e.text
+    const m = member(e)
+    return m?.key === 'exports' && ts.isIdentifier(m.on) && m.on.text === 'module' ? EXPORTS : null
+  }
+
+  // ── every use of a name, and every place that can set a prefix, in the whole file
+  const uses = new Map() // name → its identifiers, `EXPORTS` holding `module` and `exports`
+  const assigned = new Map() // name → the expressions assigned to it
+  const given = new Map() // name → the arguments of calls made on it (`presets.push(…)`, `Object.assign(c, …)`)
+  const exported = [] // { value, plain, cjs }
+  let written = false // some object's `prefix` is assigned, deleted or defined
+  const push = (map, name, v) => { if (name) { if (!map.has(name)) map.set(name, []); map.get(name).push(v) } }
+  const around = (n) => { let p = n.parent; while (p && unwrap(p) !== p) p = p.parent; return p }
+  /** Whether nothing but `module.exports` itself can hold what is assigned to it here. */
+  const isPlain = (n) => { for (n = around(n); isAssignment(n); n = around(n)) if (nameOfObject(unwrap(n.left)) !== EXPORTS) return false; return ts.isExpressionStatement(n) && ts.isSourceFile(n.parent) }
+  const known = new Set() // identifiers used in a place that leaves the object as it is
+  const isName = (n) => { // a key or a member's name, not a use of a variable
+    const p = n.parent
+    return (ts.isPropertyAccessExpression(p) && p.name === n) || ((ts.isPropertyAssignment(p) || ts.isMethodDeclaration(p) || ts.isAccessor(p)) && p.name === n) || (ts.isBindingElement(p) && p.propertyName === n)
+  }
+  const visit = (n) => {
+    if (ts.isIdentifier(n)) { if (!isName(n)) push(uses, n.text === 'module' || n.text === 'exports' ? EXPORTS : n.text, n) }
+    else if (isAssignment(n)) {
+      const left = unwrap(n.left), m = member(left)
+      const target = ts.isIdentifier(left) ? left : m?.on && ts.isIdentifier(m.on) ? m.on : null
+      if (nameOfObject(left) === EXPORTS) {
+        if (n.operatorToken.kind === K.EqualsToken) known.add(target)
+        if (!ts.isIdentifier(left)) exported.push({ value: n.right, plain: n.operatorToken.kind === K.EqualsToken && isPlain(n), cjs: true })
+      } else if (m?.key === 'default' && nameOfObject(m.on) === EXPORTS) exported.push({ value: n.right, plain: isPlain(n), cjs: true, inner: true })
+      else if (ts.isIdentifier(left)) push(assigned, left.text, n.right)
+      if (m?.key === 'prefix') written = true
+    } else if (ts.isDeleteExpression(n)) { if (member(n.expression)?.key === 'prefix') written = true }
+    else if (ts.isCallExpression(n)) {
+      const m = member(n.expression)
+      if (m && (m.key === 'defineProperty' || m.key === 'set') && n.arguments[1] && textOf(n.arguments[1]).value === 'prefix') written = true
+      if (m) for (const on of [m.on, member(m.on)?.on, ts.isIdentifier(m.on) && /^(?:Object|Reflect)$/.test(m.on.text) ? unwrap(n.arguments[0]) : null]) push(given, nameOfObject(on), n.arguments)
+    } else if (ts.isExportAssignment(n)) exported.push({ value: n.expression, plain: true })
+    else if (ts.isExportSpecifier(n) && n.name.text === 'default' && !n.parent.parent.moduleSpecifier) exported.push({ value: n.propertyName ?? n.name, plain: true })
+    ts.forEachChild(n, visit)
+  }
+  visit(sf)
+  for (const c of names.values()) known.add(c.node)
+  /** A use that reads or writes another key of the object (`config.plugins.push(…)`). */
+  const isHarmless = (id) => {
+    let e = id, p = around(e)
+    if (ts.isTypeQueryNode(p)) return true // `typeof config` in a type
+    if (id.text === 'module') { // `module.exports`, or another key of `module`
+      const m = member(p)
+      if (!m || m.on !== id || m.key === null) return false
+      if (m.key !== 'exports') return true
+      e = p; p = around(e)
+    }
+    const m = member(p)
+    if (!m || m.on !== e || m.key === null || /^\d+$/.test(m.key) || ['prefix', 'presets', 'length'].includes(m.key)) return false
+    if (m.key === 'default') { const a = around(p); return nameOfObject(e) === EXPORTS && isAssignment(a) && unwrap(a.left) === p }
+    const call = around(p)
+    return !((ts.isCallExpression(call) || ts.isTaggedTemplateExpression(call)) && unwrap(call.expression ?? call.tag) === p)
+  }
+
+  // ── the objects: read once to learn which uses are the reader's own, then with every name that has
+  // another use held open
+  let open = new Set()
+  let objects, lists, readHere, readAside, aside
+  const reached = new Set()
+  const use = (id) => { reached.add(id.text); if (!aside) known.add(id) }
+  /** Read without taking the place for a harmless one: what is passed to a function can be changed. */
+  const inside = (f) => { const was = aside; aside = true; try { return f() } finally { aside = was } }
+  const anySets = (args) => inside(() => args.some((a) => !ts.isSpreadElement(a) && warns(objectOf(a))))
+  const isGiven = (name) => (given.get(name) ?? []).some(anySets) || anySets(assigned.get(name) ?? [])
+  const held = (name, o) => {
+    if (!open.has(name)) return o
+    return isGiven(name) ? other : { ...o, own: over(o.own, UNSEEN), presets: over(o.presets, UNSEEN) }
+  }
+  const named = (id) => {
+    const name = id.text, c = names.get(name)
+    use(id)
+    if (!c || (c.init && !ts.isFunctionDeclaration(c.init) && c.init.end > id.pos)) return unseen // not in the file, or not yet set here
+    if (!objects.has(name)) {
+      objects.set(name, unseen) // an object defined by itself
+      objects.set(name, held(name, c.init ? objectOf(c.init) : unseen))
+    }
+    return objects.get(name)
+  }
+  const returned = (fn) => {
+    if (fn.body && !ts.isBlock(fn.body)) return [objectOf(fn.body)]
+    const out = []
+    const walk = (n) => { if (ts.isReturnStatement(n)) { if (n.expression) out.push(objectOf(n.expression)) } else if (!ts.isFunctionLike(n)) ts.forEachChild(n, walk) }
+    if (fn.body) ts.forEachChild(fn.body, walk)
+    return out
+  }
+  const presetsOf = (e) => {
+    e = unwrap(e)
+    if (ts.isIdentifier(e) && names.get(e.text)?.init) {
+      const name = e.text, c = names.get(name)
+      use(e)
+      if (c.init.end > e.pos) return UNSEEN
+      if (!lists.has(name)) {
+        lists.set(name, UNSEEN)
+        const list = presetsOf(c.init)
+        lists.set(name, !open.has(name) ? list : isSet(list) || isGiven(name) ? OTHER : UNSEEN)
+      }
+      return lists.get(name)
+    }
+    if (!ts.isArrayLiteralExpression(e)) return UNSEEN
+    let found = null
+    for (const p of [...e.elements].reverse()) { // the last preset that has the key decides
+      const o = ts.isSpreadElement(p) ? unseen : objectOf(p)
+      const r = o.own === null && (o.presets === null || o.presets === NO_PRESET) ? null : settle(o)
+      if (isSet(r)) return found === UNSEEN ? OTHER : r
+      if (r === NO_PREFIX && found !== UNSEEN) return r
+      if (r === UNSEEN) found = UNSEEN
+    }
+    return found ?? NO_PRESET
+  }
+  /** Each expression is read once, and once more for what is passed on (`inside`). */
+  function objectOf(e) {
+    e = unwrap(e)
+    if (!e) return unseen
+    const memo = aside ? readAside : readHere
+    if (!memo.has(e)) memo.set(e, readObject(e))
+    return memo.get(e)
+  }
+  function readObject(e) {
+    if (ts.isIdentifier(e)) return e.text === 'undefined' ? empty : named(e)
+    // `module.exports = exports = {…}`
+    if (isAssignment(e) && e.operatorToken.kind === K.EqualsToken && nameOfObject(unwrap(e.left)) === EXPORTS) return objectOf(e.right)
+    if (isAssignment(e)) return inside(() => { const o = objectOf(e.right); return sets(o) ? other : unseen })
+    if (ts.isConditionalExpression(e)) return oneOf([objectOf(e.whenTrue), objectOf(e.whenFalse)])
+    if (ts.isBinaryExpression(e)) {
+      const op = e.operatorToken.kind
+      if (op === K.AmpersandAmpersandToken) return oneOf([empty, objectOf(e.right)])
+      return op === K.BarBarToken || op === K.QuestionQuestionToken ? oneOf([objectOf(e.left), objectOf(e.right)]) : unseen
+    }
+    if (ts.isFunctionLike(e)) return inside(() => (returned(e).some(sets) ? other : unseen))
+    if (ts.isCallExpression(e)) {
+      const m = member(e.expression)
+      // the config is a wrapper's first argument; what follows is the wrapper's own options
+      const args = m && ts.isIdentifier(m.on) && m.on.text === 'Object' && m.key === 'assign' ? [...e.arguments] : e.arguments.slice(0, 1)
+      if (anySets(args)) return { ...empty, own: IN_CALL }
+      return !m && anySets([e.expression]) ? other : unseen
+    }
+    if (ts.isLiteralExpression(e) || [K.NullKeyword, K.TrueKeyword, K.FalseKeyword].includes(e.kind)) return empty
+    if (!ts.isObjectLiteralExpression(e)) return unseen
+    let { own, presets, inner } = empty
+    for (const p of e.properties) { // the last one that sets it applies
+      if (ts.isSpreadAssignment(p)) { const o = objectOf(p.expression); own = over(own, o.own); presets = over(presets, o.presets); inner ||= o.inner; continue }
+      const key = ts.isComputedPropertyName(p.name) ? textOf(p.name.expression).value ?? null : p.name.text
+      if (key === null) { own = over(own, UNSEEN); presets = over(presets, UNSEEN); continue }
+      const value = ts.isPropertyAssignment(p) ? p.initializer : ts.isShorthandPropertyAssignment(p) ? p.name : null
+      if (key === 'prefix') own = value ? textOf(value) : OTHER
+      else if (key === 'presets') presets = value ? presetsOf(value) : UNSEEN
+      else if (key === 'default') inner = true
+    }
+    return { own, presets, inner }
+  }
+  const result = () => {
+    objects = new Map(); lists = new Map(); readHere = new Map(); readAside = new Map(); aside = false
+    const last = exported.filter((x) => x.inner).pop() ?? exported[exported.length - 1]
+    if (!last) return unseen
+    let o = objectOf(last.value)
+    if (exported.length > 1 && exported.some((x) => !x.plain || x.inner !== last.inner || x.cjs !== last.cjs)) o = exported.some((x) => sets(objectOf(x.value))) ? other : unseen
+    else if (!last.plain) o = sets(o) ? other : unseen
+    if (last.cjs) o = held(EXPORTS, o)
+    return last.cjs && !last.inner && o.inner ? (sets(o) ? other : unseen) : o
+  }
+  result()
+  open = new Set([EXPORTS, ...reached].filter((name) => (uses.get(name) ?? []).some((id) => !known.has(id) && !isHarmless(id))))
+  const answer = settle(result())
+  return written ? OTHER : answer
+}
+
+/** The longest class prefix dna reads, in characters. */
+const MAX_CLASS_PREFIX = 64
+/** Why `value` is no prefix a class can carry (a class holds no space and is printed), or null. */
+const prefixProblem = (value) => (value.length > MAX_CLASS_PREFIX ? `it is longer than ${MAX_CLASS_PREFIX} characters` : /[\s\p{Cc}\p{Cf}\p{Cs}]/u.test(value) ? 'it holds a space or a control character, which no class name has' : null)
+
+/** The project's `tailwind.config.*` at `root` in Tailwind's own order, or null. */
+function rootConfig(root) {
+  for (const ext of TAILWIND_CONFIG_ORDER) { const p = path.join(root, `tailwind.config${ext}`); if (fs.existsSync(p)) return p }
+  return null
+}
+
+/** Which Tailwind the project's own files show, for a project whose version is not known (`files`, its
+ *  token sources): 4 when package.json lists a `@tailwindcss/*` build package of Tailwind 4 or a
+ *  stylesheet imports `tailwindcss` itself, 3 when a stylesheet has `@tailwind base` or `components`,
+ *  null when nothing does or both do. */
+function tailwindShown(root, files, top) {
+  const seen = new Set()
+  if (declaresTailwind4Build(root)) seen.add(4)
+  for (const file of files) {
+    if (!/\.(?:css|pcss|postcss|scss|less)$/i.test(file)) continue
+    const text = readText(file, STYLESHEET_PARSE_LIMIT_BYTES, top)
+    if (text == null || !text.includes('tailwind')) continue
+    let css
+    try { css = parseStylesheet(file, text) } catch { continue } // the CSS source names a file that does not parse
+    css.walkAtRules((r) => {
+      const name = r.name.toLowerCase()
+      if (name === 'tailwind' && /^(?:base|components)$/.test(r.params.trim())) seen.add(3)
+      else if (name === 'import' && /^(?:url\(\s*)?["']?tailwindcss(?:\/(?:index|theme|preflight)(?:\.css)?)?(?=["'\s);]|$)/.test(r.params.trim())) seen.add(4)
+      else if (name === 'import' && /^(?:url\(\s*)?["']?tailwindcss\/(?:base|components)(?=["'.\s);]|$)/.test(r.params.trim())) seen.add(3)
+    })
+  }
+  return seen.size === 1 ? [...seen][0] : null
+}
+
+/**
+ * Issue #2: the project's Tailwind 3 class prefix (`tw-` of `tw-p-4`): `{ prefix, problem, fix }`.
+ * Never guessed from the classes in the source files. In this order:
+ *   1. the config dna loaded (`tc`, `loadTokenConfig`'s outcome): its `prefix`, or a preset's. One that
+ *      sets none is an answer: no prefix;
+ *   2. a config that did not load (`--no-exec-config`, an error) or is not among the token sources:
+ *      its source, read through the TypeScript parser, never run, when that says it;
+ *   3. `tailwind.prefix` of the root's components.json, when there is no config or the config could
+ *      not tell. Only one that ends in `-`: Tailwind 4 writes its prefix there without one, and it
+ *      is a variant (`tw:p-4`).
+ * A project known to be on another Tailwind major has none: Tailwind 4's `tw:` is read as the
+ * variant it is. Where no version is known, the files decide (`tailwindShown`, `files` the token
+ * sources), and a prefix with no `-` that either could mean is not used. `problem` (`{ file, section,
+ * reason, detail }`): the config sets a `prefix` dna could not read or place, and what it did instead;
+ * `fix` how to clear it. The quoted prefix is never a hostile one (`prefixProblem`).
+ */
+export async function resolveClassPrefix(root, tc, files = []) {
+  const none = { prefix: '', problem: null }
+  const file = tc?.path ?? rootConfig(root)
+  const top = repoTop(root)
+  const written = readJsonGuarded(path.join(root, 'components.json'), MAX_PACKAGE_JSON, top)?.tailwind?.prefix
+  const components = typeof written === 'string' && written.endsWith('-') && !prefixProblem(written) ? written : ''
+  let set = UNSEEN, mentions = false
+  if (tc?.loaded || tc?.prefix) set = tc.prefix ?? NO_PREFIX
+  else if (file) {
+    const text = readText(file, MAX_PACKAGE_JSON, top)
+    mentions = !!text?.includes('prefix')
+    // with no such word in it and no components.json, both answers are "no prefix"
+    const ts = text != null && (components || mentions) ? activeTypescript().ts ?? await loadTypescript(root) : null
+    // the parser throws on a file nested thousands deep: the failed load names the file
+    if (ts) try { set = staticPrefixSetting(ts, file, text) } catch { set = UNSEEN }
+  }
+  const why = set.why ?? (set.value === undefined ? null : prefixProblem(set.value))
+  const prefix = !why && !set.unseen ? set.value ?? '' : components
+  // only running the config can tell: its source sets a prefix, or says the word and dna cannot rule it out
+  const unread = !!why || (!!set.unseen && mentions)
+  if (!prefix && !unread) return none
+  const known = readTailwind3(root)
+  if (known.declared && !known.assumed && !known.why) return none
+  const problem = (detail) => ({ file: path.relative(root, file), section: 'prefix', reason: CLASS_PREFIX_NOT_READ, detail })
+  const UNUSED = 'classes are read as if there were none, so a class that carries the prefix is not checked'
+  if (!known.assumed) {
+    const major = installedTailwindMajor(root) ?? tailwindShown(root, files, top)
+    if (major !== null && major !== 3) return none
+    if (major === null && !why && prefix && !prefix.endsWith('-')) return { prefix: '', problem: problem(`the config sets the class prefix ${JSON.stringify(prefix)} and dna could not tell whether the project uses Tailwind 3 (${prefix}p-4) or Tailwind 4 (${prefix}:p-4): ${UNUSED}. List tailwindcss with its version in package.json`), fix: 'list tailwindcss with its version in package.json' }
+  }
+  if (!why) return { prefix, problem: null, ...(unread ? { unread } : {}) }
+  const then = prefix ? `classes are read with the prefix ${JSON.stringify(prefix)} of components.json` : UNUSED
+  return { prefix, unread: true, problem: problem(`the config sets a class prefix and dna could not read it: ${why}${tc?.loaded ? '' : ' (the config was not loaded)'}; ${then}. Write it as a plain string`), fix: `write prefix in ${path.relative(root, file)} as a plain string` }
+}
+
+/** `resolveClassPrefix` for a step that builds no token model (`dna similar`), `sources` its expanded
+ *  token sources: from the config's source when that says it, so the step runs no config it did not
+ *  run before; the config is loaded only when its source has the word `prefix` and only running it can
+ *  tell what it sets. */
+export async function classPrefixWithoutModel(root, { configs, files }) {
+  const written = await resolveClassPrefix(root, configs.length ? { path: configs[0], loaded: false } : null, files)
+  if (!written.unread || !configs.length || !execConfigEnabled()) return written
+  return resolveClassPrefix(root, await loadTokenConfig(configs, root), files)
 }
 
 /** The skip reason of a theme `spacing` / `fontSize` value that is not a length dna reads as px

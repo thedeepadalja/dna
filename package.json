@@ -349,6 +349,7 @@
     "check:which-dna-723": "node test/which-dna-723.test.mjs",
     "check:old-ledger-723": "node test/old-ledger-723.test.mjs",
     "check:old-ledger-hardening": "node test/old-ledger-hardening.test.mjs",
+    "check:tailwind-prefix": "node test/tailwind-prefix.test.mjs",
     "check:usage-record-723": "node test/usage-record-723.test.mjs",
     "check:staleness-one-test-723": "node test/staleness-one-test-723.test.mjs",
     "check:block-policy": "node test/block-policy.test.mjs",

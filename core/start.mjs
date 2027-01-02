@@ -22,7 +22,7 @@ import { shownName } from './moved-in.mjs'
 import { readProjectText, readRegularText, withReadGuard, escapeName } from './safe-read.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import { buildModel, expandGlobs, expandTokenSources, toPx, colorKey, customPropDefinitions, STYLESHEET_RE, sanitizeValueForColorScan, describeDeclarations, themeConfigSkips, themeKeysFailing, themeConfigLine, CONFIG_LOAD_ERROR, THEME_SECTION_NOT_READ, StylesheetTooLargeError } from './model.mjs'
+import { buildModel, expandGlobs, expandTokenSources, toPx, colorKey, customPropDefinitions, STYLESHEET_RE, sanitizeValueForColorScan, describeDeclarations, themeConfigSkips, themeKeysFailing, themeConfigLine, CONFIG_LOAD_ERROR, THEME_SECTION_NOT_READ, CLASS_PREFIX_NOT_READ, StylesheetTooLargeError } from './model.mjs'
 import { readTokenScopes, chooseDefinition, scopeMatches, TOKEN_SCOPES_PREFER, OUTSIDE_DARK_MODE, redefinedRecords, preferSuggestions, tokenScopesHintLines, darkModeVariantText, darkModeReason, darkModeNotReadLine } from './token-scopes.mjs'
 import { UNSUPPORTED_TOKEN_NAME, nameKeyed, isCustomPropDecl, wholeVarRefName, varRefNames, stripDeclsInText, STRICT_VAR_REF_SRC } from './custom-props.mjs'
 import { isColorForm, isHexColor, normalizeColorFn, hslChannelsAsColor, colorLiteralOccurrences, colorLiteralsHeldBy, isRelativeColorSyntax, RELATIVE_COLOR_REASON, COLOR_UNSAFE_PROPS, stripCssComments } from './color-forms.mjs'
@@ -145,6 +145,7 @@ export const SKIP_UNIT_OF_REASON = {
   'unnamable-observed-color': 'value', [RELATIVE_COLOR_REASON]: 'value',
   'ignored-only-usage': 'value', // #692 (E6) — `IGNORED_ONLY` below
   [THEME_SECTION_NOT_READ]: 'theme section',
+  [CLASS_PREFIX_NOT_READ]: 'theme section', // #2: the config's `prefix`, named like a section of it
   // #328 — a W3C design token (DTCG) dna did not record (core/dtcg.mjs); a token file it did
   // not read (`not-dtcg`, `dtcg-resolver-not-read`, `parse-error`, `unreadable`) is a file
   ...DTCG_SKIP_UNITS,
@@ -2260,7 +2261,7 @@ async function computeIdentityIn({ root = process.cwd(), force = false, configPa
   // a type scale exists, by `builtin-type-size` on every usage.
   const builtinFontSizes = [...jsts.builtinFontSizeCounts.entries()]
     .sort((a, b) => a[0] - b[0])
-    .map(([px, e]) => ({ px, count: e.count, classes: [...e.names].sort().map((n) => `text-${n}`), alsoObserved: jsFontSizeCandidates.some(([p]) => p === px) }))
+    .map(([px, e]) => ({ px, count: e.count, classes: [...e.names].sort().map((n) => `${model.classPrefix ?? ''}text-${n}`), alsoObserved: jsFontSizeCandidates.some(([p]) => p === px) }))
   // Merge design (issue #131): dedup by px VALUE across both sources — the same 8px step
   // used once in a `padding: 8px` CSS rule and three times as `p-[8px]`/`gap-2` in JS/TS
   // is one real step, seen 4× total, not two separate rows a human has to reconcile by

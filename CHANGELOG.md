@@ -4,6 +4,15 @@ Dates are npm publish dates (UTC) for `@calibrate-ds/dna`. A version marked `not
 
 ## Unreleased
 
+**Tailwind 3 projects with a class prefix are checked (#2)**
+- **Affected versions.** 0.2.46 and earlier. With `prefix: 'tw-'` in `tailwind.config.*`, dna read none of the prefixed classes: `dna check` on a file full of them printed `nothing to check` and exited 0.
+- **Fix.** `dna start`, `dna check`, `--fix`, the usage counts, `dna similar`, `check:cn`, `unknown-utility` and `contradicting-utilities` read `tw-p-[13px]` as `p-[13px]`, and print and write it with the prefix.
+- **Where the prefix comes from.** The loaded Tailwind config; else a plain string in its source, which is not run; else, when there is no config or it cannot tell, `tailwind.prefix` in `components.json`. It is never guessed from class names. A prefix dna cannot read is a `⚠ class-prefix-not-read` line, and `classPrefixNotRead` in MCP `dna_similar`.
+- **Upgrade note.** A Tailwind 3 project with a prefix is checked for the first time, so expect new findings. Run `dna start --force`, then `dna check --audit --record`, and commit `.dna/`. In such a project a class without the prefix is no longer judged, because Tailwind makes nothing for it.
+- **Not changed.** Projects that set no prefix, and projects known to use Tailwind 4 (`tw:p-4`), get the same findings as 0.2.46. One new line can show: when the Tailwind config says `prefix` and dna cannot tell from its source what it sets (a config passed to a wrapper function, for example), `dna similar` now loads the config, as `dna check` does, and prints `dna: loading …`. It does not with `--no-exec-config`.
+- **Known limits.** `check:rendered` does not read prefixed classes yet. A project root has one prefix: in a monorepo whose packages use different ones, run dna inside each package.
+- **Tests.** `check:tailwind-prefix` (new).
+
 **Old-ledger reads refuse hard links and oversized files, and releases are started by hand only (#1)**
 - **Old ledger.** `dna doctor` and `dna ledger copy` open the decisions file a config's old `ledgerDir` or `decisionsFile` names once, and check and read that one open file. A hard link (for example to `.git/hooks/pre-commit`), a file over 10 MiB, and a file swapped for a link or a FIFO between the check and the read are refused and named. Nothing of them is read or copied. An ordinary old ledger is copied as before.
 - **Publish workflow.** `publish.yml` runs only when a maintainer starts it and types the version. Pushing a release tag no longer starts a second publish run that fails.

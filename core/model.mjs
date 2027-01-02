@@ -22,7 +22,7 @@ import { loadSystemSources } from './system-sources.mjs'
 import { currentEngine } from './engine.mjs'
 import { readUsage } from './usage-file.mjs' // #538
 import { CSS_CUSTOM_PROPERTIES, definitionsByName, declContextSegments, declContext, customPropDefinitions } from './source-css-props.mjs'
-import { TAILWIND_CONFIG, UNCLASSIFIED_VALUE, TOKEN_CONFIG_RE, CONFIG_LOAD_ERROR, CONFIG_NOT_READ, TAILWIND_CONFIG_ORDER, THEME_SECTION_NOT_READ, THEME_KEY_FAILS, reloadThemeConfigOnEdit, loadThemeConfigInItsRoot, mergeThemeExtend, loadTokenConfig } from './source-tailwind-config.mjs'
+import { TAILWIND_CONFIG, UNCLASSIFIED_VALUE, TOKEN_CONFIG_RE, CONFIG_LOAD_ERROR, CONFIG_NOT_READ, TAILWIND_CONFIG_ORDER, THEME_SECTION_NOT_READ, THEME_KEY_FAILS, reloadThemeConfigOnEdit, loadThemeConfigInItsRoot, mergeThemeExtend, loadTokenConfig, resolveClassPrefix, classPrefixWithoutModel, CLASS_PREFIX_NOT_READ } from './source-tailwind-config.mjs'
 import { TAILWIND_THEME, THEME_COLOR_PREFIX, isThemeBlock, isThemeLinkTo, themeSizeUnread } from './source-tailwind-theme.mjs'
 import { carriedThemeTokens } from './theme-tokens.mjs' // #663
 import { DTCG } from './source-dtcg.mjs'
@@ -31,7 +31,7 @@ import { STYLE_VARIABLES } from './source-style-vars.mjs'
 import { sourceFileList } from './source-read.mjs'
 export { THEME_SECTION_NOT_READ, THEME_KEY_FAILS }
 export { declContextSegments, declContext, customPropDefinitions }
-export { TOKEN_CONFIG_RE, CONFIG_LOAD_ERROR, CONFIG_NOT_READ, reloadThemeConfigOnEdit, loadThemeConfigInItsRoot, mergeThemeExtend, loadTokenConfig }
+export { TOKEN_CONFIG_RE, CONFIG_LOAD_ERROR, CONFIG_NOT_READ, CLASS_PREFIX_NOT_READ, resolveClassPrefix, classPrefixWithoutModel, reloadThemeConfigOnEdit, loadThemeConfigInItsRoot, mergeThemeExtend, loadTokenConfig }
 export { THEME_COLOR_PREFIX, isThemeBlock, isThemeLinkTo }
 // Issue #518 — unit and colour normalisation and the stylesheet parser live in
 // core/style-syntax.mjs, so a reader can use them without importing this module; every name
@@ -117,6 +117,8 @@ export function expandTokenSources(patterns, root) {
  *  Issue #277 — and `THEME_SECTION_NOT_READ`, with a `section` field (`'theme.spacing'`):
  *  the config loaded, and that one theme key, written as a function, could not be evaluated
  *  exactly as Tailwind evaluates it. The rest of the config is read.
+ *  Issue #2: and `CLASS_PREFIX_NOT_READ` (`section: 'prefix'`): the config sets a class prefix dna
+ *  could not read (`resolveClassPrefix`, core/source-tailwind-config.mjs).
  *
  *  Every caller of `buildModel` reports this — the model carries the outcome, so there is no
  *  callback a call site can forget to pass (`dna check --only=cn`, `--only=render` and
@@ -128,6 +130,7 @@ export function themeConfigSkips(model) {
   return [
     ...(tc && !tc.loaded ? [{ file: tc.file, reason: tc.reason, detail: tc.defaultsAssumed ? `${tc.detail}; ${tc.defaultsAssumed.assumed ? tc.defaultsAssumed.detail : `no Tailwind 3 defaults assumed: ${tc.defaultsAssumed.why}`}` : tc.detail }] : []),
     ...(tc?.loaded ? (model?.tokenSectionsNotRead ?? []).map((s) => ({ file: tc.file, section: s.section, reason: THEME_SECTION_NOT_READ, detail: s.detail })) : []),
+    ...(model?.classPrefixNotRead ? [model.classPrefixNotRead] : []), // #2
     ...(model?.tokenConfigsNotRead ?? []).map((s) => ({ file: s.file, reason: s.reason, detail: s.detail })),
   ]
 }
@@ -631,7 +634,12 @@ export async function buildModel(cfg, root, opts = {}) {
   // the old engine.
   const styleVarSource = sources.get(STYLE_VARIABLES.id)
   const styleVariables = styleVarSource ? { declared: styleVarSource.declared, notes: styleVarSource.notes, files: styleVarSource.outcome?.files ?? [] } : null
+  // Issue #2: the Tailwind 3 class prefix, a reader setting (`readerOpts`, core/resolvers.mjs).
+  // Absent without one, so every other project's model and reader options are what they were.
+  const classPrefix = await resolveClassPrefix(root, twAll?.outcome ?? null, expanded.files)
   const model = {
+    ...(classPrefix.prefix ? { classPrefix: classPrefix.prefix } : {}),
+    ...(classPrefix.problem ? { classPrefixNotRead: classPrefix.problem } : {}),
     ...(tsThemes ? { tsThemes } : {}), // #570 — see above; absent on the old engine
     ...(styleVariables ? { styleVariables } : {}), // #599 — see above; absent on the old engine
     ...(declaredValues ? { declaredValues } : {}), // #537 — see above; absent on the old engine

@@ -72,14 +72,14 @@ const CSS = [
 
 // ── 2. `read` is given reader settings only, and asks for nothing else ──
 {
-  const ALLOWED = new Set(['classHelpers', 'variantModules', 'fonts', 'themes']) // #570: `themes` marks a TS/JS theme's definitions (learned engine)
+  const ALLOWED = new Set(['classHelpers', 'variantModules', 'fonts', 'themes', 'classPrefix']) // #570: `themes` marks a TS/JS theme's definitions (learned engine); #2: `classPrefix` is the Tailwind 3 prefix a class is written with
   const asked = new Set()
   const opts = new Proxy({ fonts: true }, { get: (t, k) => { if (typeof k === 'string' && !ALLOWED.has(k)) asked.add(k); return t[k] } })
   for (const [r, f, src] of [[RESOLVERS.jsts, 'app/A.tsx', TSX], [RESOLVERS.postcss, 'ui/a.css', CSS]]) {
     asked.clear()
     const res = r.read(f, src, opts)
     void res.classStrings
-    expect(!asked.size, `[2] the ${r.id} reader reads no setting but classHelpers, variantModules, fonts and themes${asked.size ? ` (asked for: ${[...asked].join(', ')})` : ''}`)
+    expect(!asked.size, `[2] the ${r.id} reader reads no setting but classHelpers, variantModules, fonts, themes and classPrefix${asked.size ? ` (asked for: ${[...asked].join(', ')})` : ''}`)
     expect(Array.isArray(res.facts) && Array.isArray(res.unread) && res.unread.length === 0 && Array.isArray(res.classStrings), `[2] the ${r.id} reader returns { facts, unread: [], classStrings }`)
   }
   expect(RESOLVERS.jsts.id === 'jsts' && RESOLVERS.postcss.id === 'postcss' && typeof RESOLVERS.jsts.test === 'function' && RESOLVERS.postcss.test('a.pcss'), '[2] each registry entry carries its id and test')

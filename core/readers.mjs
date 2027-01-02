@@ -16,7 +16,7 @@
  *       goes in `unread` (`dialects.unread(kind, at)`), never dropped in silence. A file
  *       it cannot parse throws (`dna check` names it as a parse error). `opts` holds reader
  *       settings only (`readerOpts`, core/resolvers.mjs: `classHelpers`, `variantModules`,
- *       `fonts`, `themes`);
+ *       `fonts`, `themes`, `classPrefix`);
  *         facts         what the dialects made, in source order (the fact: core/dialects.mjs)
  *         unread        `{ file, line, construct, reason, library? }`, to `check --json`'s lint
  *                       `stepResults[].unread`; #587 — the CSS-in-JS styling, read by no dialect yet

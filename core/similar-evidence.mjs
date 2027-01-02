@@ -36,8 +36,9 @@
  * And one about wrappers (`wrapperOf`): a component whose whole render is ONE library component
  * with no JSX children of its own (`StatusChip = (p) => <Badge variant={…} {...p} />`).
  */
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { activeTypescript } from './ts-capability.mjs'
-import { forEachClassString, forEachVariantClassString, variantBindings, CLASS_ATTRIBUTES } from './class-names.mjs'
+import { forEachClassString, forEachVariantClassString, variantBindings, CLASS_ATTRIBUTES, stripClassPrefix } from './class-names.mjs'
 
 /** Classes a containment or near-identical match must share with the component (gate 3). */
 export const MIN_SHARED_CLASSES = 3
@@ -54,9 +55,21 @@ export const LOOK_MIN_COVER = 0.5
 // with a `-` or `/`, or one of these bare words. A plain identifier or a label ('Low', 'neutral')
 // read from a table is not a class.
 const BARE_UTILS = new Set(['flex', 'grid', 'block', 'inline', 'hidden', 'border', 'rounded', 'uppercase', 'lowercase', 'capitalize', 'italic', 'underline', 'truncate', 'relative', 'absolute', 'sticky', 'fixed', 'container', 'shadow', 'ring', 'transition'])
+// Issue #2: the project's Tailwind 3 class prefix, for the length of one run (a `dna mcp` process
+// answers for several projects): `withClassPrefix` opens the run, `setClassPrefix` fills it in.
+const prefixes = new AsyncLocalStorage()
+export const withClassPrefix = (fn) => prefixes.run({ prefix: '' }, fn)
+export function setClassPrefix(prefix) { const run = prefixes.getStore(); if (run) run.prefix = prefix }
+/** `tok` without its variant prefixes and the project's class prefix (`hover:tw-bg-x` → `bg-x`). A
+ *  class of the project's own that does not carry the prefix stays as it is: it is still a class two
+ *  components can share. */
+export function bareClass(tok) {
+  const t = String(tok).replace(/^(?:[a-z][\w-]*:)+/, '')
+  return stripClassPrefix(t, prefixes.getStore()?.prefix) ?? t
+}
 /** `tok` with its variant prefixes taken off (`hover:bg-x` → `bg-x`) when it is a utility, else null. */
 export function utilityOf(tok) {
-  const t = String(tok).replace(/^(?:[a-z][\w-]*:)+/, '')
+  const t = bareClass(tok)
   return /^[a-z]/.test(t) && (t.includes('-') || t.includes('/') || BARE_UTILS.has(t)) ? t : null
 }
 

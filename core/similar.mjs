@@ -91,8 +91,9 @@ import { stagedBlobs, blobTexts, baseBlobs, unbornHead } from './count-rose.mjs'
 import { mergeSides, filesAtRevs } from './merge-sides.mjs'
 import { findVendored, vendoredDirOf } from './vendored.mjs'
 import { loadFingerprint, matchFile } from './shadcn-fingerprint.mjs'
-import { classEvidence, visualFacts, visualGate, isOneElement, sameLook, wrapperOf, isHostTag, LOOK_MIN_SHARED, MIN_SHARED_CLASSES, MIN_SHARED_VISUAL } from './similar-evidence.mjs'
+import { classEvidence, visualFacts, visualGate, isOneElement, sameLook, wrapperOf, isHostTag, bareClass, withClassPrefix, setClassPrefix, LOOK_MIN_SHARED, MIN_SHARED_CLASSES, MIN_SHARED_VISUAL } from './similar-evidence.mjs'
 import { sameCode } from './same-code.mjs'
+import { expandTokenSources, classPrefixWithoutModel, themeConfigLine } from './model.mjs'
 
 // Absent OR present-but-API-incompatible (see ts-capability.mjs) → reported below.
 // Issue #330 — every reader here asks for the typescript of the running command
@@ -206,7 +207,7 @@ function classTokens(node) {
     if (!ts.isJsxAttribute(a) || a.name.getText() !== 'className' || !a.initializer) continue
     const BARE_UTILS = new Set(['flex', 'grid', 'block', 'inline', 'hidden', 'border', 'rounded', 'uppercase', 'lowercase', 'capitalize', 'italic', 'underline', 'truncate', 'relative', 'absolute', 'sticky', 'fixed', 'container', 'shadow', 'ring', 'transition'])
     for (const m of a.initializer.getText().matchAll(/[\w[\]/.:%#-]+/g)) {
-      const tok = m[0].replace(/^(?:[a-z][\w-]*:)+/, '') // strip variant prefixes
+      const tok = bareClass(m[0]) // without variant prefixes and the project's class prefix (#2)
       // utility tokens only — a cn(...) expression also leaks plain identifiers (props,
       // maps) which would dilute the class bag with junk.
       if (/^[a-z]/.test(tok) && (tok.includes('-') || tok.includes('/') || BARE_UTILS.has(tok))) out.push(tok)
@@ -500,12 +501,13 @@ function skippedResult(skips) {
 /** `dna similar` for `root`, with the project's typescript (issue #330: async since then). */
 export async function runSimilar(opts = {}) {
   const used = { note: null }
-  const result = await withParseCache(() => withProjectTypescript(opts.root ?? process.cwd(), () => withReadGuard(opts.root ?? process.cwd(), () => similarIn(opts, used))))
+  const result = await withParseCache(() => withProjectTypescript(opts.root ?? process.cwd(), () => withReadGuard(opts.root ?? process.cwd(), () => withClassPrefix(() => similarIn(opts, used)))))
   // #330 — the project's own typescript could not be used and dna's was: on the result too
-  return used.note && result && typeof result === 'object' ? { ...result, typescriptNote: used.note } : result
+  // #2: …and a class prefix the config sets and dna could not read
+  return (used.note || used.prefixNotRead) && result && typeof result === 'object' ? { ...result, ...(used.note ? { typescriptNote: used.note } : {}), ...(used.prefixNotRead ? { classPrefixNotRead: used.prefixNotRead } : {}) } : result
 }
 
-function similarIn({ root = process.cwd(), audit = false, base = 'HEAD', configPath, staged = false } = {}, used = {}) {
+async function similarIn({ root = process.cwd(), audit = false, base = 'HEAD', configPath, staged = false } = {}, used = {}) {
   const ROOT = root
   // #225 — an explicit `--config` path that doesn't exist fails loudly and by name, the
   // same as `dna check`/`dna doctor` (`ConfigNotFoundError`, core/lint.mjs), instead of
@@ -535,6 +537,10 @@ function similarIn({ root = process.cwd(), audit = false, base = 'HEAD', configP
   logTypescriptNote(activeTypescript(), dnaLog)
   const dirs = cfg.inventory?.dirs
   if (!dirs?.length) { dnaLog('similar — nothing to check (no inventory.dirs configured — the inventory is the library)'); return { code: 0, status: 'no-op', reason: 'no-inventory-dirs' } }
+  // #2: the class prefix as `dna check` resolves it, with its ⚠ when it could not be read
+  const classPrefix = await classPrefixWithoutModel(ROOT, expandTokenSources(cfg.tokenSources || [], ROOT))
+  setClassPrefix(classPrefix.prefix)
+  if (classPrefix.problem) { used.prefixNotRead = classPrefix.problem; dnaLog(`  ${themeConfigLine(classPrefix.problem)}`) }
   const threshold = cfg.similar?.threshold ?? 0.8
   const minEvidence = cfg.similar?.minEvidence ?? 8
   // per-project precision valve: library components whose shape is too generic to match
