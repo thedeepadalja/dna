@@ -4,6 +4,15 @@ Dates are npm publish dates (UTC) for `@calibrate-ds/dna`. A version marked `not
 
 ## Unreleased
 
+**Class props of a component are read, and `dna init` ends with the command that finishes the set-up (#5)**
+- **Affected versions.** In 0.2.46 and earlier only `className` and `class` were read: `<Card valueClass="text-[#467fd8]" iconClassName="p-[13px]" />` passed with no finding. A project that uses such props can get new findings.
+- **`*ClassName`.** `iconClassName`, `containerClassName` and the like are read exactly like `className`, by every rule, by `--fix` and by `dna start`.
+- **`*Class`.** `valueClass`, `wrapperClass` and the like are read when a class in them has a utility's form, and never by `unknown-utility`. `assetClass="residential"`, `taxClass="B"` and `seatClass="economy"` give no finding.
+- **`classAttributes`.** A new config key: a list of more attribute names to read exactly like `className`. A value that is not a list of names stops the run with exit 1.
+- **No terminal and no `--yes`.** On a project with no source in `src/` (a Next.js or Remix `app/`, a monorepo), `dna start` and `dna init` now end with the `includePaths` they found and the command that writes the config. They still do not write it.
+- **Workspace packages with deep sources are found.** The starter config names `apps/` when the first source of a package in it is deep (`apps/web/src/features/auth/`). It no longer names a folder that holds only `node_modules`.
+- **Tests.** `check:custom-class-props` and `check:init-monorepo-discovery` (new).
+
 **Small layout corrections and house values no longer block (#4)**
 - **Learned engine only.** The old engine reports exactly what it did. Nothing becomes legal: each of these is still an `off-system-near-miss` finding, as a warning where it was an error.
 - **Optical nudges.** Spacing under 1px, or of 1.5px (`mt-[0.5px]`, `mr-[-1.5px]`), is a warning with `blockPolicy: "optical-nudge"`. Type sizes, radii and longer spacing (`p-[13.5px]`) still block.

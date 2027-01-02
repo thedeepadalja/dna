@@ -44,7 +44,8 @@ import { isGitRepo, hasDnaPreCommitHook } from './hook.mjs'
 import { identityHealth, healthSummary } from './health.mjs'
 import { unscannedStyles, unscannedSummary } from './unscanned.mjs'
 import { includeWalk, SOURCE_RE, THEME_CONFIG_FILE_RE, JSTS_USAGE_RE, VAR_REF_JS_RE } from './start-sources.mjs'
-import { scanScope, scopeProblems } from './scope.mjs'
+import { scanFiles, scanScope, scopeProblems } from './scope.mjs'
+import { execConfigEnabled } from './exec-config.mjs'
 import { fontKey, fontEntryName, fontStack, primaryFamily, fontStackProps } from './fonts.mjs'
 import { activeTypescript, withProjectTypescript, logTypescriptNote } from './ts-capability.mjs'
 import { withParseCache } from './parse-cache.mjs'
@@ -235,15 +236,22 @@ function discoverDirs(ROOT, cfgForResolve) {
   for (const e of readdirSorted(ROOT)) {
     if (!e.isDirectory() || e.name.startsWith('.') || e.name === 'node_modules' || e.name === 'dist' || e.name === 'build') continue
     let hits = 0
-    const walk = (d, depth) => {
-      if (depth > 3 || hits) return
-      for (const f of fs.readdirSync(d, { withFileTypes: true })) {
+    const walk = (d, depth, max) => {
+      if (depth > max || hits) return
+      let entries
+      // #5: a folder below the usual depth that cannot be read is as if not looked at
+      try { entries = fs.readdirSync(d, { withFileTypes: true }) } catch (err) { if (depth > 3) return; throw err }
+      // #5: a workspace package (`apps/web/package.json`) may keep its first source deeper
+      // (a feature folder in its source folder); no other folder is searched further, so installed code (`venv/`, `vendor/`) is not
+      if (depth === 1 && entries.some((f) => f.name === 'package.json')) max = 6
+      for (const f of entries) {
         const fp = path.join(d, f.name)
-        if (f.isDirectory()) walk(fp, depth + 1)
+        // #5: `dna check` never reads `node_modules`, so a folder with nothing else in it holds no source
+        if (f.isDirectory()) { if (f.name !== 'node_modules') walk(fp, depth + 1, max) }
         else if (coveredType(path.relative(ROOT, fp), cfgForResolve)) { hits++; return }
       }
     }
-    walk(path.join(ROOT, e.name), 0)
+    walk(path.join(ROOT, e.name), 0, 3)
     if (hits) dirs.push(e.name)
   }
   return dirs
@@ -5024,6 +5032,36 @@ export async function settleExistingIdentitySetup({ root = process.cwd(), config
   })), { readsOnce: true })
 }
 
+/** #687 — is any file `dna check` reads in scope (includePaths, a resolver for it)? null when the config cannot be read (its own error says why). */
+export function anyFileInScope(root, configPath) {
+  let cfg
+  try { cfg = loadConfig(root, configPath) } catch { return null }
+  if (!cfg) return null
+  try { for (const f of scanFiles(root, cfg)) if (resolverFor(f, cfg)) return true } catch { return null }
+  return false
+}
+
+/**
+ * #5: the last lines of a `dna start` / `dna init` that could not ask (no terminal, no `--yes`) and
+ * so left the project with no config, where the built-in includePaths match no file: `dna check`
+ * would exit 2. They name the folders found and end with the one command that writes the config.
+ * `setup`: how the proposals were settled. Nothing is written. → `[]` in every other case.
+ */
+export function nothingInScopeLines({ root, configPath, setup, command }) {
+  if (!setup?.some((s) => s.change === 'starter-config' && s.outcome === 'proposed') || anyFileInScope(root, configPath) !== false) return []
+  const found = discoverStarterSources(root, [])
+  if (!found) return []
+  const list = (dirs) => `[${dirs.map((d) => shownName(JSON.stringify(d))).join(', ')}]`
+  return [
+    '',
+    `⚠ \`dna check\` has no file to check yet: there is no ds-lint.config.json, and the built-in "includePaths" ${list(DEFAULT_CONFIG.includePaths)} match nothing here.`,
+    `  Found in this project: "includePaths": ${list(found.dirs)}`,
+    '  To write ds-lint.config.json with them, run:',
+    '',
+    `  ${command}${execConfigEnabled() ? '' : ' --no-exec-config'}`,
+  ]
+}
+
 /** #498 — a file `dna start` was told to write and would not (a link leading outside the project) makes the run exit 1; what it did write stays written. */
 const setupRefused = (setup) => setup.some((r) => r.outcome === 'refused')
 
@@ -5043,8 +5081,10 @@ async function settleSetup(proposals, { yes, ask }) {
   return results.map((r) => ({ file: r.file, change: r.kind, outcome: r.outcome }))
 }
 
-async function startIn({ root = process.cwd(), force = false, configPath, all = false, yes = false, ask = null, skipProposals = [] } = {}) {
+async function startIn({ root = process.cwd(), force = false, configPath, all = false, yes = false, ask = null, skipProposals = [], inInit = false } = {}) {
   const ROOT = root
+  // #5: printed last, after every other line (`dna init` prints its own, after its summary)
+  const logNothingInScope = (setup) => { if (!inInit) for (const l of nothingInScopeLines({ root: ROOT, configPath, setup, command: 'dna start --yes' })) console.log(l) }
   const draft = await computeIdentity({ root: ROOT, force, configPath })
   // #331 — the same backfill looked and found no component folder: one line, not silence.
   // (A starter config's own line is printed with the starter-config line below.)
@@ -5373,6 +5413,7 @@ async function startIn({ root = process.cwd(), force = false, configPath, all = 
     const setup = await settleSetup(setupProposals(ROOT, draft, { configPath, identityWritten: false, skipProposals }), { yes, ask })
     if (draft.starterConfig && draft.inventoryDirsNotFound) console.log(inventoryDirsNotFoundLine(draft.inventoryDirsNotFound)) // #331
     logHookHint()
+    logNothingInScope(setup)
     return { code: setupRefused(setup) ? 1 : 0, status: 'no-op', ...(setup.length ? { setup } : {}), skipped: draft.skipped ?? null, ...(draft.themeConfigNotLoaded ? { themeConfigNotLoaded: draft.themeConfigNotLoaded } : {}), ...(draft.themeKeysFailing ? { themeKeysFailing: draft.themeKeysFailing } : {}) }
   }
 
@@ -5457,6 +5498,7 @@ async function startIn({ root = process.cwd(), force = false, configPath, all = 
     if (unscanned.files.length + unscanned.notRead.length) console.log(`  ℹ ${unscannedSummary(unscanned)} — run \`dna doctor\``)
   } catch { /* advisory, as above */ }
   logHookHint()
+  logNothingInScope(setup)
   return { code: setupRefused(setup) ? 1 : 0, status: 'pass', setup, skipped: draft.skipped ?? null, ...(diff ? { diff } : {}), ...(usageWrite ? { learnedUsage: { styleBearingFiles: draft.usage.styleBearingFiles, uses: draft.usage.uses, values: draft.usage.entries.size, conventionTier: draft.learned.conventionTier, file: usageWrite.path, written: usageWrite.written, ...(usageWrite.problem ? { problem: usageWrite.problem } : {}) }, ...(draft.learned ? { learnedSystem: learnedSummary(draft.learned, { counts: 'this run', ...(draft.usageProblem ? { usageProblem: draft.usageProblem } : {}), ...(tsThemesResult(draft.tsThemes) ? { tsThemes: tsThemesResult(draft.tsThemes) } : {}), ...(styleVariablesResult(draft.styleVariables) ? { styleVariables: styleVariablesResult(draft.styleVariables) } : {}) }) } : {}) } : {}), ...(draft.scopedNotRecorded ? { scopedNotRecorded: draft.scopedNotRecorded } : {}), ...(draft.declaredShadowed?.length ? { declaredShadowed: draft.declaredShadowed } : {}), ...(draft.redefinedTokens?.length ? { redefinedTokens: draft.redefinedTokens } : {}), ...(draft.tokenScopesHint ? { tokenScopesHint: draft.tokenScopesHint } : {}), ...(draft.tokenScopes ? { tokenScopes: draft.tokenScopes } : {}), ...(draft.darkModeVariant ? { darkModeVariant: draft.darkModeVariant } : {}), ...(draft.pathWarnings ? { pathWarnings: draft.pathWarnings } : {}), ...(draft.themeConfigNotLoaded ? { themeConfigNotLoaded: draft.themeConfigNotLoaded } : {}), ...(draft.carriedForward?.length ? { carriedForward: draft.carriedForward } : {}), ...(draft.notesNotReevaluated?.length ? { notesNotReevaluated: draft.notesNotReevaluated } : {}), ...(draft.themeSectionsNotRead ? { themeSectionsNotRead: draft.themeSectionsNotRead } : {}), ...(draft.themeKeysFailing ? { themeKeysFailing: draft.themeKeysFailing } : {}), ...(draft.spacingScaleUndeclared ? { spacingScaleUndeclared: draft.spacingScaleUndeclared } : {}) }
 }
 

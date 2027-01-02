@@ -32,7 +32,7 @@ import { BOUND } from './fact.mjs' // #537
 import { findingKey, factKey, usagePart, countKeys, USES, changeOf, fellBy, baseRevision, baseBlobs, blobTexts, unbornHead, stagedBlobs, newFindings, perFileBudget, netBudget, movedFindings, movedLine, renamedLine, rankOf, unpairedAdded, roseSummary, notComparedLine } from './count-rose.mjs' // #554, #555
 import { judge, useLearnedSystem, NEAR_MISS, UNUSUAL, RAW_VALUE, ignoreNames } from './judge.mjs' // #519 — the one place a bound fact becomes findings; #540 — the learned verdict's system and rules
 import { readNearMatch } from './near-match.mjs' // #367 — a `nearMatch` config value not used is named with the rule warnings
-import { readClassHelpers, readVariantModules, unreadClassSummary } from './class-names.mjs' // #473 — a `classHelpers` value not used is named with the rule warnings; the unread class expressions
+import { readClassAttributes, readClassHelpers, readVariantModules, unreadClassSummary } from './class-names.mjs' // #473 — a `classHelpers` value not used is named with the rule warnings; the unread class expressions
 import { unreviewedValues, unreviewedSummary } from './backlog.mjs'
 import { readIdentity, parseIdentityText, describeDuplicateKey, describeUnreadValue, unreadIdentityText, entryPx } from './identity.mjs'
 import { hasAgentBlock } from './agent-instructions.mjs'
@@ -675,6 +675,8 @@ export function loadConfig(ROOT, configPath, { identityText } = {}) {
   if (Object.hasOwn(file, 'scale')) merged.scaleWritten = true // #721 review: the recorded-grid line names who set the grid (core/closed-axes.mjs)
   if (merged.invalidSeverity?.length) throw new RuleSeverityError(relPath, merged.invalidSeverity)
   if (file.engine !== undefined && engineProblem(file.engine)) throw new EngineError(relPath, file.engine) // #544
+  const attributes = readClassAttributes(file).problems // #5
+  if (attributes.length) throw new ClassAttributesError(relPath, attributes)
   const rulesMerge = gateRules(merged, identity, { root: ROOT, tokenSources: file.tokenSources ?? DEFAULT_CONFIG.tokenSources })
   // #301 — `includePaths` / `excludePaths` / `tokenSources` written as something other than a list
   // #685 — only the keys a config may set become run options (`CONFIG_FILE_KEYS`): `...file` used to
@@ -721,7 +723,7 @@ export function loadConfig(ROOT, configPath, { identityText } = {}) {
 export const CONFIG_FILE_KEYS = Object.freeze([
   ...Object.keys(DEFAULT_CONFIG), // includePaths, excludePaths, tokenSources, scale, resolvers, rules
   'engine', 'inventory', 'similar', 'provenanceSeed', 'identityHealth', 'nearMatch', 'learn', 'renderTargets',
-  'variantModules', 'classHelpers', 'cn', 'vendored', 'testFiles', 'bundledFiles', 'unscannedStyles', 'tokenAxes', 'tokenScopes',
+  'variantModules', 'classHelpers', 'classAttributes', 'cn', 'vendored', 'testFiles', 'bundledFiles', 'unscannedStyles', 'tokenAxes', 'tokenScopes',
 ])
 const CONFIG_FILE_KEY_SET = new Set(CONFIG_FILE_KEYS)
 /** #685 — the config file's own keys that are run options (`CONFIG_FILE_KEYS`), as a new object. */
@@ -922,6 +924,17 @@ export class EngineError extends ConfigInvalidError {
     this.name = 'EngineError'
     this.found = value
     this.message = `${relPath}: "engine" is ${JSON.stringify(value)}, which is not an engine — write one of ${ENGINES.map((v) => JSON.stringify(v)).join(', ')}`
+  }
+}
+
+/** Issue #5: thrown by `loadConfig` for a `classAttributes` that is not a list of attribute names. A
+ *  `ConfigInvalidError`, like `EngineError`: nothing is checked or written. */
+export class ClassAttributesError extends ConfigInvalidError {
+  constructor(relPath, problems) {
+    super(relPath, { kind: 'class-attributes', reason: 'classAttributes is not a list of attribute names' })
+    this.name = 'ClassAttributesError'
+    this.problems = problems
+    this.message = `${relPath}: ${problems.slice(0, 5).join('; ')}${problems.length > 5 ? `; and ${problems.length - 5} more` : ''}. Write JSX attribute names, like "classAttributes": ["classes", "tw"]`
   }
 }
 

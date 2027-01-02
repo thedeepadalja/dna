@@ -798,7 +798,7 @@ function checkRules(root, configPath) {
       return { id: 'rules', status: 'missing', detail: `config: ${e.relPath} (missing — named by --config, not found${at})`, fix }
     }
     if (e instanceof ConfigInvalidError) { // #356 — the file, where and why
-      return { id: 'rules', status: 'unknown', detail: `unknown — ${e.message}, so the rule table was not read`, fix: e.kind === 'state-link' || e.kind === 'user-ledger' ? e.fix : e.kind === 'ledger-outside' ? e.fix : e.kind === 'engine' ? `write "engine" in ${e.relPath} as "old" or "learned" (or drop it for the default, "old")` : e.kind === 'rule-severity' ? `write each rule you name in ${e.relPath} as "error", "warn", "off" or an object with a "severity"` : `fix the JSON in ${e.relPath} (or pass a different --config); dna does not accept comments or trailing commas` }
+      return { id: 'rules', status: 'unknown', detail: `unknown — ${e.message}, so the rule table was not read`, fix: e.kind === 'state-link' || e.kind === 'user-ledger' ? e.fix : e.kind === 'ledger-outside' ? e.fix : e.kind === 'engine' ? `write "engine" in ${e.relPath} as "old" or "learned" (or drop it for the default, "old")` : e.kind === 'class-attributes' ? `write "classAttributes" in ${e.relPath} as a list of JSX attribute names, e.g. ["classes", "tw"]` : e.kind === 'rule-severity' ? `write each rule you name in ${e.relPath} as "error", "warn", "off" or an object with a "severity"` : `fix the JSON in ${e.relPath} (or pass a different --config); dna does not accept comments or trailing commas` }
     }
     return { id: 'rules', status: 'unknown', detail: `unknown — could not read the config: ${e.message}`, fix: 'fix the JSON syntax in your ds-lint config file' }
   }
@@ -1328,6 +1328,7 @@ function unreadClassFix(u) {
     kinds.has('not-followed') ? 'a `cva` / `tv` call whose variants are written by reference (a variable, a spread, a shorthand property, a function call): dna does not follow them yet — the classes written inside the call are read' : '',
     kinds.has('glued') ? 'a class built from pieces (`bg-${tone}`, `\'bg-\' + tone`, `${on ? \'bg-x\' : \'\'}/50`): dna cannot know the whole class, and neither can Tailwind — write each whole class out (`on ? \'bg-x/50\' : \'\'`)' : '',
     kinds.has('modifier') ? 'a class whose `!` or `/[…]` modifier dna cannot tell from the class (a bracket that does not close, a second `!`, an empty `/[]`, text after the `/[…]`): check it as written — the doctor --json sites name each one' : '',
+    kinds.has('object') ? 'an object of classes passed to a prop (`classes={{ root: \'p-2\' }}`): dna does not read one, so check its classes by hand' : '',
     kinds.has('variant') ? 'a class whose variants dna cannot tell from the class (a bracket, parenthesis or quote that does not close, an empty `::` segment, a variant of no form Tailwind writes): check it as written — the doctor --json sites name each one' : '',
   ].filter(Boolean).join('; ') + '. dna changes nothing'
 }

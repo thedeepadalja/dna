@@ -118,7 +118,7 @@ export const doctorToolGroup = {
         '`unreviewedValues`. An `unread-class-expressions` check is appended ONLY when a className / class ' +
         'expression passes a class string to a function that is not a class helper, a cva / tv call is not ' +
         'imported from its package, an imported one has variants written by reference, a class is joined to a ${…} or a +, or a ' +
-        'class\'s variants cannot be parsed (an @apply too): "warn", with `unreadClassExpressions` ({ total, counts, summary, sites: ' +
+        'class\'s variants cannot be parsed (an @apply too), or an object is passed to a class prop: "warn", with `unreadClassExpressions` ({ total, counts, summary, sites: ' +
         '[{ file, line, kind, name, label }] }); `dna_check` reports the same count. An `unread-styling` check is appended ONLY when ' +
         'a JS/TS file holds CSS-in-JS styling dna does not read yet (styled-components, Emotion, MUI sx / styled, Chakra and Mantine ' +
         'style props, vanilla-extract, Panda, Linaria): "warn", with `unreadStyling` ({ total, counts, libraries, files, summary }); ' +

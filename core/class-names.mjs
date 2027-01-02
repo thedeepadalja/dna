@@ -473,6 +473,8 @@ function contextOf(ts, initializer, node, helpers) {
 }
 const calleeName = (ts, call) => (ts.isIdentifier(call.expression) ? call.expression.text : ts.isPropertyAccessExpression(call.expression) ? call.expression.name.text : null)
 
+const isJsx = (ts, n) => ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n) || ts.isJsxFragment(n)
+
 /** Which sides of `node` a `+` joins to something else: `{ start, end }` (#470). Only the side
  *  that touches the other operand is open — `'p-2 bg-x ' + tone` keeps `p-2` (only its end
  *  touches `tone`); before #470 both sides were taken as open, so the first class of the left
@@ -498,6 +500,8 @@ function plusSides(ts, node) {
  * #369), and `dna start`'s observed values (it reads the resolver's items) — so no two of them
  * can disagree about which strings hold classes.
  *
+ * Not entered: JSX inside the value (`iconClass={<Icon className="p-2" />}`, #5), whose own attributes
+ * are read by themselves.
  * Read: the initializer's string or template literal and every one below it — `cn()` /
  * `clsx()`-style helper arguments, both branches of `?:`, both sides of `&&` / `||` /
  * `??`, array elements, object KEYS (`clsx({ 'p-2': on })`), and the strings inside a
@@ -600,6 +604,7 @@ export function forEachClassString(ts, sf, initializer, fn, opts = {}) {
       })
       return
     }
+    if (isJsx(ts, node)) return
     node.forEachChild((n) => visit(n, glued))
   }
   visit(initializer, NONE)
@@ -790,6 +795,54 @@ function holdsClassText(ts, call) {
  *  Solid and Preact write it. */
 export const CLASS_ATTRIBUTES = new Set(['className', 'class'])
 
+/** The token-axis utility prefixes `unknown-utility` reads (`<prefix>-…`): colour, spacing,
+ *  radius and type. A class of any other prefix is never one of its findings. */
+export const AXIS_PREFIXES = Object.freeze([
+  'bg', 'text', 'border', 'border-x', 'border-y', 'border-t', 'border-r', 'border-b', 'border-l', 'border-s', 'border-e',
+  'ring', 'ring-offset', 'outline', 'divide', 'fill', 'stroke', 'shadow', 'decoration', 'accent', 'caret', 'placeholder', 'from', 'via', 'to',
+  'p', 'px', 'py', 'pt', 'pr', 'pb', 'pl', 'ps', 'pe', 'm', 'mx', 'my', 'mt', 'mr', 'mb', 'ml', 'ms', 'me',
+  'gap', 'gap-x', 'gap-y', 'space-x', 'space-y',
+  'rounded', 'rounded-t', 'rounded-r', 'rounded-b', 'rounded-l', 'rounded-s', 'rounded-e', 'rounded-tl', 'rounded-tr', 'rounded-br', 'rounded-bl', 'rounded-ss', 'rounded-se', 'rounded-es', 'rounded-ee',
+  'font', 'leading', 'tracking',
+].sort((a, b) => b.length - a.length))
+
+/** #5: a prop that passes classes on to a part of a component: `iconClassName`, `containerClassName`. */
+const CLASS_NAME_PROP_RE = /^[a-z][A-Za-z0-9]*ClassName$/
+/** #5: a prop that may hold classes (`valueClass`) or a value of the domain (`assetClass="residential"`). */
+const CLASS_PROP_RE = /^[a-z][A-Za-z0-9]*Class$/
+/** #5: a JSX attribute name, as a `classAttributes` entry must be. */
+const ATTRIBUTE_NAME_RE = /^[A-Za-z_$][\w$-]*(?::[A-Za-z_$][\w$-]*)?$/
+
+/** #5: how the JSX attribute `name` is read: `'class'` like `className` (`listed`: the
+ *  `classAttributes` names), `'guessed'` only when a class in it has a utility's form, null not at all. */
+function classAttributeKind(name, listed) {
+  if (CLASS_ATTRIBUTES.has(name) || CLASS_NAME_PROP_RE.test(name) || listed?.includes(name)) return 'class'
+  return CLASS_PROP_RE.test(name) ? 'guessed' : null
+}
+
+/** #5: whether `text` holds a class with the prefix of a utility dna judges (`p-4`, `md:text-sm`,
+ *  `rounded-[3px]`). `residential`, `A` and `tier-1` are none. */
+function holdsUtility(text, prefix) {
+  return String(text).split(/\s+/).some((t) => {
+    const base = t && splitClassToken(t, prefix)?.base
+    return !!base && AXIS_PREFIXES.some((p) => base.startsWith(`${p}-`))
+  })
+}
+
+/**
+ * #5: the `classAttributes` config key: JSX attribute names read exactly like `className`
+ * (`["classes", "tw"]`). → `{ names, problems }`; `loadConfig` (core/lint.mjs) refuses a config with
+ * a problem. Absent → none.
+ */
+export function readClassAttributes(cfg) {
+  const v = cfg?.classAttributes
+  if (v === undefined) return { names: [], problems: [] }
+  const shown = (x) => { const s = JSON.stringify(x) ?? String(x); return s.length > 80 ? `${s.slice(0, 80)}…` : s }
+  if (!Array.isArray(v)) return { names: [], problems: [`"classAttributes" is ${shown(v)}, not a list of attribute names`] }
+  const ok = (x) => typeof x === 'string' && ATTRIBUTE_NAME_RE.test(x)
+  return { names: [...new Set(v.filter(ok))], problems: v.flatMap((x, i) => (ok(x) ? [] : [`"classAttributes" entry ${i + 1} is ${shown(x)}, not an attribute name`])) }
+}
+
 /**
  * Issue #473 — THE reader of a JS/TS file's class strings, node by node: `at(node)` is called
  * for every node of the file in source order (the JS/TS resolver calls it from its own walk,
@@ -797,6 +850,8 @@ export const CLASS_ATTRIBUTES = new Set(['className', 'class'])
  * `forEachClassString` does. It reads:
  *   - every JSX `className` / `class` attribute (`CLASS_ATTRIBUTES`), with the built-in helpers
  *     and the `classHelpers` config names (`opts.helpers`, validated by `readClassHelpers`);
+ *     #5: likewise `*ClassName` and the `classAttributes` names (`opts.attributes`), and `*Class` when
+ *     it holds a class in a utility's form (its strings then carry `guessed: true`);
  *   - every `cva(…)` / `tv(…)` call this file imports from its package (`variantBindings`),
  *     wherever it is — `const buttonVariants = cva(…)` at module level included
  *     (`forEachVariantClassString`).
@@ -820,6 +875,8 @@ export const CLASS_ATTRIBUTES = new Set(['className', 'class'])
  *   - `{ line, kind: 'modifier', name }` (#487) — the same, with a class whose `!` or `/[…]`
  *     modifier dna cannot tell from the class (`splitModifiers`' `problem`: `!!p-2`, `bg-[#fff]/[]`,
  *     `bg-[#fff/[.3`); `name` the first such token, as `showToken` writes it.
+ *   - `{ line, kind: 'object', name }` (#5): a `*ClassName`, `*Class` or listed attribute whose value
+ *     is, or may be, an object (`classes={{ root: 'p-2' }}`); `name` the attribute's.
  * One entry per kind per expression, at the attribute's or the call's line.
  */
 export function classStringReader(ts, sf, opts = {}, fn) {
@@ -837,13 +894,13 @@ export function classStringReader(ts, sf, opts = {}, fn) {
   const isVariantName = (name) => name === 'cva' || name === 'tv' || bound.names.has(name)
   // #481 — the strings of one expression, watched for a class joined to a `${…}` / `+` and for a
   // class whose variants cannot be told apart; `close(node)` records each once, at `node`
-  const watch = () => {
+  const watch = (guessed = false) => {
     let glued = null, variant = null, modifier = null
     const each = (str) => {
       if (str.glued && !glued) glued = str.glued
       if (!variant) for (const t of str.tokens) if (t.includes(':') && splitVariants(t).problem) { variant = t; break }
       if (!modifier) for (const t of str.tokens) if (modifierProblem(t)) { modifier = t; break }
-      fn(str)
+      fn(guessed ? { ...str, guessed } : str)
     }
     const close = (node) => {
       if (glued) unread.push({ line: lineAt(node), kind: 'glued', name: glued })
@@ -852,11 +909,29 @@ export function classStringReader(ts, sf, opts = {}, fn) {
     }
     return { each, close }
   }
+  // #5: a string literal's text, or a template's static text, its pieces apart
+  const textOf = (n) => (ts.isTemplateExpression(n) ? [n.head.text, ...n.templateSpans.map((s) => s.literal.text)].join(' ') : n.text)
+  const holdsString = (n, test) => ((ts.isStringLiteralLike(n) || ts.isTemplateExpression(n)) && test(n)) || (!isJsx(ts, n) && !!n.forEachChild((c) => holdsString(c, test)))
+  // the objects an attribute's value may be: itself, or one side of a `?:`, `&&`, `||` or `??`
+  const objectsOf = (e) => {
+    if (!e) return []
+    if (ts.isObjectLiteralExpression(e)) return [e]
+    if (ts.isJsxExpression(e) || ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isSatisfiesExpression?.(e)) return objectsOf(e.expression)
+    if (ts.isConditionalExpression(e)) return [...objectsOf(e.whenTrue), ...objectsOf(e.whenFalse)]
+    return ts.isBinaryExpression(e) ? [...objectsOf(e.left), ...objectsOf(e.right)] : []
+  }
   const at = (node) => {
-    if (ts.isJsxAttribute(node) && node.initializer && CLASS_ATTRIBUTES.has(node.name.getText(sf))) {
+    const name = ts.isJsxAttribute(node) && node.initializer ? node.name.getText(sf) : null
+    const attribute = name && classAttributeKind(name, opts.attributes)
+    if (attribute) {
+      const isUtility = (n) => holdsUtility(textOf(n), opts.classPrefix)
+      const objects = CLASS_ATTRIBUTES.has(name) ? [] : objectsOf(node.initializer)
+      if (objects.some((o) => holdsString(o, attribute === 'guessed' ? isUtility : (n) => /\S/.test(textOf(n))))) unread.push({ line: lineAt(node), kind: 'object', name })
+      if (attribute === 'guessed' && !holdsString(node.initializer, isUtility)) return
       let first
-      const w = watch()
-      forEachClassString(ts, sf, node.initializer, w.each, { helpers, onRefused: (name) => { if (first === undefined && !(name && isVariantName(name))) first = name } })
+      const w = watch(attribute === 'guessed')
+      const inObject = (n) => objects.some((o) => n.pos >= o.pos && n.end <= o.end)
+      forEachClassString(ts, sf, node.initializer, (str) => { if (!inObject(str.node)) w.each(str) }, { helpers, onRefused: (name, n) => { if (first === undefined && !inObject(n) && !(name && isVariantName(name))) first = name } })
       if (first !== undefined) unread.push({ line: lineAt(node), kind: 'helper', name: first })
       w.close(node)
       return
@@ -888,12 +963,13 @@ export function forEachFileClassString(ts, sf, opts, fn) {
  *  null when there are none. Labels: `unknown helper <name>`, `a call with no plain name`,
  *  `<cva|tv> not imported from its package`, `<cva|tv> variants written by reference`, (#481)
  *  `a class joined to a ${…}`, `a class joined with +`, `a class whose variants dna cannot
- *  parse`, (#487) `a class whose ! or /[…] modifier dna cannot parse`; most frequent first, then by label. */
+ *  parse`, (#487) `a class whose ! or /[…] modifier dna cannot parse`, (#5) `an object in <attribute>`; most frequent first, then by label. */
 export function unreadClassSummary(sites) {
   if (!sites.length) return null
   const labelOf = (s) => (s.kind === 'not-imported' ? `${s.name} not imported from its package` : s.kind === 'not-followed' ? `${s.name} variants written by reference`
     : s.kind === 'glued' ? (s.name === '+' ? 'a class joined with +' : 'a class joined to a ${…}') : s.kind === 'variant' ? 'a class whose variants dna cannot parse'
       : s.kind === 'modifier' ? 'a class whose ! or /[…] modifier dna cannot parse'
+      : s.kind === 'object' ? `an object in ${s.name}`
       : s.name ? `unknown helper ${s.name}` : 'a call with no plain name')
   const counts = new Map()
   for (const s of sites) counts.set(labelOf(s), (counts.get(labelOf(s)) ?? 0) + 1)

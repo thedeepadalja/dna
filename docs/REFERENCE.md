@@ -221,6 +221,8 @@ The [Quick start](#quick-start) in full. Install dna in the project first, with 
 - **the dna block** in `CLAUDE.md` / `AGENTS.md` (`CLAUDE.md` is created when neither exists);
 - **the `"dna"` entry in `.mcp.json`** (created when there is none).
 
+When that leaves `dna check` with no file to check (no config, and no `src/` with a file dna reads: a Next.js or Remix `app/`, a monorepo's `apps/` and `packages/`), `dna init` and `dna start` end with the `includePaths` they found and, as the last line, the command that writes the config: `npx --no @calibrate-ds/dna init --yes` or `… start --yes`.
+
 Then one line per step — `done`, `already set` or `needs you: <command>` — and the files to commit. A step is `done` only when it works on the next commit: `init` checks, after writing, that the hook finds a dna to run, that a file is in scope, and that `dna mcp` can start. A second `dna init` changes no byte and says `already set` for each step. `--dry-run` prints the plan and writes nothing; `--json` prints the summary as one JSON document on stdout (`{ "schema": 1, "dryRun", "steps": [{ "id", "status", "detail", "command"? }], "commit", "exitCode" }`; the other lines go to stderr, and nothing is asked). `--no-exec-config` and `--config` pass through. Every write stays inside the project, through the same link refusals `dna agent-block` and `dna hook install` apply; nothing goes to the network. Exit 0 when every step is done, already set or needs you; exit 1 when a step was refused (a link out of the project, for example) or failed.
 
 ### Where an allowed value is legal (`in`)
@@ -5422,7 +5424,8 @@ Every rule that judges a class — `color-family-allowlist`, `arbitrary-values`,
 `prefer-token-class`, `off-grid-spacing`, `builtin-type-size`, `unknown-utility`,
 `contradicting-utilities` — and [`dna check --fix`](#dna-check---fix--exact-token-rewrites)
 and `dna start`'s observed values read the classes of a JSX `className` — or `class`, as Solid and
-Preact write it — and of a [`cva` / `tv` call](#cva-and-tv-variants) through **one** walk, so
+Preact write it — and of a [`cva` / `tv` call](#cva-and-tv-variants) and a component's own
+[class props](#class-props-of-your-components-classattributes) through **one** walk, so
 they always agree on which strings hold classes. It reads the attribute's string or template
 literal and every string below it:
 
@@ -5520,6 +5523,29 @@ A `cva` / `tv` that the file does not import from its package — a function of 
 that name, or one defined in a module of your project (a `defineConfig` / `createTV` wrapper
 included) — is **not read**, and is counted (below): dna cannot follow it yet.
 
+#### Class props of your components (`classAttributes`)
+
+A component often takes classes for one of its parts in a prop of its own. dna reads them too (#5):
+
+| Prop | Read |
+| --- | --- |
+| `iconClassName`, `containerClassName` (any `*ClassName`) | exactly like `className` |
+| a name listed in `classAttributes` | exactly like `className` |
+| `valueClass`, `wrapperClass` (any other `*Class`) | only when a class in it has a utility's form, and never by `unknown-utility` |
+
+A `*Class` prop may hold a value of your domain instead (`assetClass="residential"`, `taxClass="B"`),
+so one is read only when it holds a class that starts like a color, spacing, radius or type utility
+(`p-4`, `md:text-sm`, `rounded-[3px]`). `unknown-utility` does not report its names, because `toneClass="text-heavy"` may be no
+class at all. A value written exactly like a utility (`cabinClass="m-1"`) is read as one. List the prop to have it read in full:
+
+```json
+{ "classAttributes": ["classes", "tw", "valueClass"] }
+```
+
+The value must be a list of JSX attribute names. Anything else (a value that is not a list, an
+entry that is not a name) is an invalid config: nothing is checked and no identity is written, with exit 1
+(`dna doctor` names it on its `rules` line). An object passed to one of these props (`classes={{ root: 'p-2' }}`) is not read, and is counted [as not read](#what-dna-cannot-read-is-named).
+
 #### Your own class helpers (`classHelpers`)
 
 ```json
@@ -5561,7 +5587,8 @@ a position written by reference, and (0.2.30) a class joined to a `${…}` or a 
 (`` `bg-${tone}` ``, `'bg-' + tone`, `` `${on ? 'bg-x' : ''}/50` `` — "a class joined to a `${…}`",
 "a class joined with +") and a class whose variants dna cannot parse ("a class whose variants dna
 cannot parse"; `dna doctor` names the token; an `@apply` is counted the same way) and, (#487) a class
-whose `!` or `/[…]` modifier dna cannot parse ("a class whose ! or /[…] modifier dna cannot parse").
+whose `!` or `/[…]` modifier dna cannot parse ("a class whose ! or /[…] modifier dna cannot parse"), and (#5)
+an object passed to a [class prop](#class-props-of-your-components-classattributes) ("an object in classes").
 In a `className`, a property access (`styles.card`), a
 variant function's call (`buttonVariants({ size })`) or a compared string is not counted: there is
 no class string there to read. The line never changes the exit code; with nothing unread it is not
