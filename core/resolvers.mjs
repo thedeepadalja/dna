@@ -26,7 +26,7 @@ export { parseStylesheet, walkStyleDecls, hasInterpolation } from './style-synta
 export function readerOpts(model) {
   // #570 — `themes`: mark a TS/JS theme object's definitions (core/ts-theme.mjs), on the learned
   // engine's model only (`tsThemes`, core/model.mjs); the old engine's settings are what they were
-  return { classHelpers: model?.classHelpers, variantModules: model?.variantModules, fonts: !!model?.readFonts, ...(model?.classPrefix ? { classPrefix: model.classPrefix } : {}), ...(model?.tsThemes ? { themes: true } : {}) }
+  return { classHelpers: model?.classHelpers, variantModules: model?.variantModules, fonts: !!model?.readFonts, ...(model?.classPrefix ? { classPrefix: model.classPrefix } : {}), ...(model?.classAttributes?.length ? { classAttributes: model.classAttributes } : {}), ...(model?.tsThemes ? { themes: true } : {}) }
 }
 
 /** One class token → its bound fact (or null if not design-relevant, or a class the system gives

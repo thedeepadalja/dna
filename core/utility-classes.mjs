@@ -43,25 +43,15 @@ import { fork } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { TOKEN_CONFIG_RE, STYLESHEET_RE, parseStylesheet } from './model.mjs'
 import { parseJsonText } from './json-text.mjs'
-import { splitClassToken, splitModifier, isArbitraryBase, cssClassNamesOf } from './class-names.mjs'
+import { AXIS_PREFIXES, splitClassToken, splitModifier, isArbitraryBase, cssClassNamesOf } from './class-names.mjs'
 import { trackChild } from './child-reaper.mjs'
 import { execConfigEnabled, announceConfigExecution } from './exec-config.mjs'
-export { classStringsOf, applyClassString } from './class-names.mjs'
+export { AXIS_PREFIXES, classStringsOf, applyClassString } from './class-names.mjs'
 
 export const UNKNOWN_UTILITY = 'unknown-utility'
 export const CONTRADICTING_UTILITIES = 'contradicting-utilities'
 export const UTILITY_RULES = [UNKNOWN_UTILITY, CONTRADICTING_UTILITIES]
 
-/** The token-axis utility prefixes `unknown-utility` reads (`<prefix>-…`): colour, spacing,
- *  radius and type. A class of any other prefix is never one of its findings. */
-export const AXIS_PREFIXES = Object.freeze([
-  'bg', 'text', 'border', 'border-x', 'border-y', 'border-t', 'border-r', 'border-b', 'border-l', 'border-s', 'border-e',
-  'ring', 'ring-offset', 'outline', 'divide', 'fill', 'stroke', 'shadow', 'decoration', 'accent', 'caret', 'placeholder', 'from', 'via', 'to',
-  'p', 'px', 'py', 'pt', 'pr', 'pb', 'pl', 'ps', 'pe', 'm', 'mx', 'my', 'mt', 'mr', 'mb', 'ml', 'ms', 'me',
-  'gap', 'gap-x', 'gap-y', 'space-x', 'space-y',
-  'rounded', 'rounded-t', 'rounded-r', 'rounded-b', 'rounded-l', 'rounded-s', 'rounded-e', 'rounded-tl', 'rounded-tr', 'rounded-br', 'rounded-bl', 'rounded-ss', 'rounded-se', 'rounded-es', 'rounded-ee',
-  'font', 'leading', 'tracking',
-].sort((a, b) => b.length - a.length))
 const axisPrefixOf = (base) => AXIS_PREFIXES.find((p) => base.startsWith(`${p}-`) && base.length > p.length + 1) ?? null
 
 /** The packages whose presence in a project's `package.json` is a Tailwind setup. */
@@ -221,7 +211,7 @@ export function stylesheetClassNames(root, files, into = { names: new Set(), pre
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 /**
- * The two checks over `strings` (`[{ file, line, tokens, merge }]`, the class strings in the
+ * The two checks over `strings` (`[{ file, line, tokens, merge, guessed? }]`, the class strings in the
  * run's scope), for the rules that are on (`on: { unknown, contradicting }`).
  *   `defined` — `{ names, prefixes }`: the class names the project's stylesheets define;
  *   `stylesheets` — root-relative stylesheets to look for Tailwind 4's entry in.
@@ -249,7 +239,8 @@ export async function runUtilityChecks({ root, cfg, model, strings, defined, sty
   }
   // unknown-utility: the tokens Tailwind must be asked about
   const candidates = new Map() // raw → { raw, base, stem, modifier, lead, trail, sites }
-  if (on.unknown) strings.forEach((str, si) => { for (const raw of str.tokens) {
+  // #5: a `valueClass`-like prop may hold a domain value (`assetClass="text-heavy"`), so its names are not asked about
+  if (on.unknown) strings.forEach((str, si) => { if (!str.guessed) for (const raw of str.tokens) {
     const s = splitClassToken(raw, prefix3)
     if (!s || isArbitraryBase(s.base)) continue
     const prefix = axisPrefixOf(s.base)

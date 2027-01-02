@@ -357,6 +357,8 @@
     "check:block-policy": "node test/block-policy.test.mjs",
     "check:frequent-near-miss": "node test/frequent-near-miss.test.mjs",
     "check:false-block-reduction": "node test/false-block-reduction.test.mjs",
+    "check:custom-class-props": "node test/custom-class-props.test.mjs",
+    "check:init-monorepo-discovery": "node test/init-monorepo-discovery.test.mjs",
     "check:output-escape-704": "node test/output-escape-704.test.mjs",
     "test": "node scripts/run-checks.mjs",
     "corpus": "node test/corpus/run.mjs",

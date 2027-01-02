@@ -43,13 +43,11 @@
 import { isRunnerPathEntry } from './which-dna.mjs' // #723
 import fs from 'node:fs'
 import path from 'node:path'
-import { runStart } from './start.mjs'
+import { runStart, anyFileInScope, nothingInScopeLines } from './start.mjs'
 import { runAgentBlock, planAgentInstructions, agentFileTarget } from './agent-instructions.mjs'
 import { runHookInstall, hookTarget, linkRefusal, hookLine, hasDnaPreCommitHook, inspectPreCommit, shQuote, shownPath } from './hook.mjs'
 import { mcpServerEntry, installKind } from './invocation.mjs'
 import { settleExistingIdentitySetup } from './start.mjs'
-import { scanFiles } from './scope.mjs'
-import { resolverFor } from './resolvers.mjs'
 import { MISSING_NOTICE, MISSING_BLOCKED } from './hook.mjs'
 import { addNestedMember } from './config-edit.mjs'
 import { parseJsonText, describeJsonError } from './json-text.mjs'
@@ -65,6 +63,7 @@ import { withParseCache } from './parse-cache.mjs'
 export const DONE = 'done', ALREADY = 'already set', NEEDS = 'needs you', WOULD = 'would do', REFUSED = 'refused', FAILED = 'error'
 export const MCP_FILE = '.mcp.json'
 const IDENTITY = '.dna/identity.yaml'
+const SETUP = Symbol('setup') // #5: on the identity step, how `dna start`'s proposals were settled
 const LEFTHOOK_FILES = ['lefthook.yml', 'lefthook.yaml', '.lefthook.yml', '.lefthook.yaml', 'lefthook.json', 'lefthook.toml']
 
 /** A regular file's bytes (a link followed), or null. */
@@ -130,19 +129,10 @@ async function identityStep({ root, configPath, yes, ask, dryRun, log }) {
     return settled(step, r.setup, { root, configPath, status: ALREADY, detail: kept })
   }
   if (dryRun) return { ...step, status: WOULD, detail: `run \`dna start${flagsOf({ configPath })}\`: extract ${IDENTITY}${yes ? ' and make the changes it proposes outside .dna/' : ' (changes outside .dna/ are asked about in a terminal, or made with --yes)'}` }
-  const r = await runStart({ root, configPath, yes, ask, skipProposals: ['agent-block'] })
+  const r = await runStart({ root, configPath, yes, ask, skipProposals: ['agent-block'], inInit: true })
   if (r.status === 'error') return { ...step, status: FAILED, detail: r.message ?? 'dna start failed (see above)' }
   if (!exists(path.join(root, IDENTITY))) return { ...step, status: NEEDS, command: 'dna start', detail: 'dna start found nothing to extract an identity from (see above): add the stylesheets or components, then run `dna start`' }
   return settled(step, r.setup, { root, configPath, status: DONE, detail: `${IDENTITY} created` })
-}
-
-/** #687 — is any file `dna check` reads in scope (includePaths, a resolver for it)? null when the config cannot be read (its own error says why). */
-function anyFileInScope(root, configPath) {
-  let cfg
-  try { cfg = loadConfig(root, configPath) } catch { return null }
-  if (!cfg) return null
-  try { for (const f of scanFiles(root, cfg)) if (resolverFor(f, cfg)) return true } catch { return null }
-  return false
 }
 
 /**
@@ -151,6 +141,7 @@ function anyFileInScope(root, configPath) {
  * only when a file is in scope and no change was left unmade for want of a terminal.
  */
 function settled(step, setup = [], { root, configPath, status, detail }) {
+  step = { ...step, [SETUP]: setup }
   const of = (o) => setup.filter((s) => s.outcome === o)
   const files = (list) => list.map((s) => s.file).join(', ')
   const refused = of('refused')
@@ -394,5 +385,6 @@ export async function runInit({ root = process.cwd(), configPath, yes = false, a
   if (dryRun) log('  nothing was written; run `dna init` to make these changes')
   else if (commit.length) log(`  commit: ${commit.join(', ')}${t0.status === 'not-git' ? ' (once the repository exists)' : ` — git add ${commit.map((f) => shQuote(f)).join(' ')} && git commit`}`)
   else log('  nothing new to commit')
+  for (const l of nothingInScopeLines({ root, configPath, setup: steps[0][SETUP], command: `dna init --yes${flagsOf({ strict })}` })) log(l) // #5: last
   return { code, dryRun, steps, commit }
 }

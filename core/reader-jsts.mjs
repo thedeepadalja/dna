@@ -7,7 +7,8 @@
  * Material it finds (`finds`), in source order, node by node:
  *   class-string   the tokens of one class string: every `className` / `class` attribute and,
  *                  #473, every imported `cva(…)` / `tv(…)` call and `classHelpers` call
- *                  (core/class-names.mjs `classStringReader`). Styling: `unread` when no
+ *                  (core/class-names.mjs `classStringReader`; #5: `*ClassName`, `*Class` and
+ *                  `classAttributes` props too). Styling: `unread` when no
  *                  dialect reads it. `at` is the string's own line (#470).
  *   object-entry   `{ key, text, literal }`: an object property whose name is an identifier or
  *                  a string, and whose value is a string, a template literal without
@@ -66,9 +67,12 @@ export class JsTsParseError extends Error {
  * conditional, `clsx({…})` keys and the strings inside `${…}` were never read by the IR rules.
  */
 export function fileClassStrings(ts, sf, opts, onString) {
-  // #518 — `opts` is `readerOpts(model)` (core/resolvers.mjs) or the model itself: only its class helpers and variant modules are read
-  return forEachFileClassString(ts, sf, { helpers: opts?.classHelpers, variantModules: opts?.variantModules }, onString)
+  // #518 — `opts` is `readerOpts(model)` (core/resolvers.mjs) or the model itself: only what `classReaderOpts` names is read
+  return forEachFileClassString(ts, sf, classReaderOpts(opts), onString)
 }
+
+/** What `classStringReader` is told of the reader settings: one place, so the check and `--fix` agree. */
+const classReaderOpts = (opts) => ({ helpers: opts?.classHelpers, variantModules: opts?.variantModules, attributes: opts?.classAttributes, classPrefix: opts?.classPrefix })
 
 function readJsTs(file, src, opts, dialects) {
   const { ts } = activeTypescript()
@@ -116,11 +120,12 @@ function readJsTs(file, src, opts, dialects) {
   // each argument's findings on that argument's line). #473 — the one reader of the file's
   // class strings: `className` / `class` attributes and imported `cva(…)` / `tv(…)` calls
   // anywhere, called node by node from the walk below so the items keep their source order.
-  const reader = classStringReader(ts, sf, { helpers: opts.classHelpers, variantModules: opts.variantModules }, ({ line, tokens, merge, mergeUnknown }) => {
+  const reader = classStringReader(ts, sf, classReaderOpts(opts), ({ line, tokens, merge, mergeUnknown, guessed }) => {
     if (tokens.length) { const at = { file, line }; if (!dialects.read('class-string', tokens, at, opts, facts)) unread.push(dialects.unread('class-string', at)) }
     // #473 review — `mergeUnknown`: a `classHelpers` name not known to merge (contradicting-utilities
     // then reports only two classes setting exactly the same properties, naming no winner)
-    if (tokens.length) classStrings.push(mergeUnknown ? { line, tokens, merge, mergeUnknown } : { line, tokens, merge })
+    // #5: `guessed`, a class string of a `*Class` prop: unknown-utility does not judge its names
+    if (tokens.length) classStrings.push({ line, tokens, merge, ...(mergeUnknown ? { mergeUnknown } : {}), ...(guessed ? { guessed } : {}) })
   })
   const lineOf = (n) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1
   // a node's `{ file, line }`, its line found only when a dialect reads it (most entries are no style)

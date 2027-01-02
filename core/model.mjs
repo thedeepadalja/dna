@@ -13,7 +13,7 @@ import { fontStack, fontKey, primaryFamily } from './fonts.mjs'
 import { readdirSorted } from './path-order.mjs'
 import { walkableDir } from './safe-read.mjs'
 import { DTCG_FILE_RE, CONFLICTING_TOKEN_VALUE, tokenValueText, DTCG_FILE_REASONS } from './dtcg.mjs'
-import { readClassHelpers, readVariantModules } from './class-names.mjs'
+import { readClassAttributes, readClassHelpers, readVariantModules } from './class-names.mjs'
 // Issue #520 — the system sources (core/system-sources.mjs): every declared value `buildModel`
 // reads comes through them. The Tailwind config loader, the custom-property definition reader
 // and the `@theme` helpers moved into their sources; every name this module exported is
@@ -716,6 +716,7 @@ export async function buildModel(cfg, root, opts = {}) {
     radiusNamesByPx, // #408 — px → every identity radius token holding it (read through tokenHolders)
     radiusIdioms, // Set<string> ("999px", "50%", ...) — always legal, identity-set or DEFAULT_RADIUS_IDIOMS
     fontFamilies, // Map<fontKey, identity fonts entry name> | null — see comment above
+    classAttributes: readClassAttributes(cfg).names, // #5: the `classAttributes` config key: attribute names read like `className`
     classHelpers: readClassHelpers(cfg).helpers, // #473 — the `classHelpers` config key, validated: `[{ name, merges }]`, extra helpers read inside a className (merges null: not known; the problems are named by `dna check` / doctor)
     variantModules: readVariantModules(cfg).modules, // #482 — the `variantModules` config key, validated: Map<specifier, 'cva'|'tv'> (empty when absent)
     readFonts: fontFamilies != null, // whether the resolvers emit `fontFamily` items (`dna start` turns it on for its own scan)

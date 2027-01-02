@@ -222,7 +222,7 @@ export const checkToolGroup = {
         'calls with variants written by reference (a variable, spread, shorthand or non-helper call), a class joined to a ' +
         '${…} or a + (`bg-${tone}`, \'bg-\' + tone), and a class whose variants dna cannot parse (an unbalanced bracket, an ' +
         'empty segment; an @apply too), and a class whose ! or /[…] modifier dna cannot parse (a second !, an unbalanced ' +
-        'bracket, an empty /[]); present only ' +
+        'bracket, an empty /[]), and an object passed to a class prop (classes={{ … }}); present only ' +
         'when there is one; a pointer, never a finding: dna_doctor lists each file:line), ' +
         '"unreadStyling" ({ total, counts: { "<label>": n }, libraries, files: { "<file>": n }, summary } — the ' +
         'CSS-in-JS style blocks dna found, by import source, and does not read yet, counted per kind and per file; ' +
