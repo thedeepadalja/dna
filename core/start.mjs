@@ -45,7 +45,7 @@ import { identityHealth, healthSummary } from './health.mjs'
 import { unscannedStyles, unscannedSummary } from './unscanned.mjs'
 import { includeWalk, SOURCE_RE, THEME_CONFIG_FILE_RE, JSTS_USAGE_RE, VAR_REF_JS_RE } from './start-sources.mjs'
 import { scanScope, scopeProblems } from './scope.mjs'
-import { fontKey, fontEntryName, primaryFamily, fontStackProps } from './fonts.mjs'
+import { fontKey, fontEntryName, fontStack, primaryFamily, fontStackProps } from './fonts.mjs'
 import { activeTypescript, withProjectTypescript, logTypescriptNote } from './ts-capability.mjs'
 import { withParseCache } from './parse-cache.mjs'
 import { routeLengthByName } from './token-axes.mjs'
@@ -1692,16 +1692,16 @@ async function computeIdentityIn({ root = process.cwd(), force = false, configPa
     // #663 — a Tailwind 4 `@theme` type size or radius step (`--text-sm`, `--radius-lg`): recorded on
     // its axis under its theme key (a type token of the model; a declared radius step, below), not
     // routed by its name as a usage-counted value
-    if (model.theme4Lengths?.has(n) && isValidLengthValue(terminal)) return false
-    if (isValidLengthValue(terminal)) {
-      const px = toPx(terminal)
+    const px = model.declaredLength(n, terminal) // #3: a plain length, or a constant `calc()`
+    if (model.theme4Lengths?.has(n) && px != null) return false
+    if (px != null) {
       const target = routeLengthByName(n)
       if (target === 'type') { routedType.push([n, px]); return false }
       if (target === 'spacing') { routedSpacingPx.push(px); return false }
       if (target === 'radius') { routedRadius.push([n, px]); return false }
       // No known name prefix — falls through to the existing declaredScale fallback
       // (issue #124) rather than being guessed into a scale it might not belong to.
-      declaredScale.push([n, terminal, px])
+      declaredScale.push([n, isValidLengthValue(terminal) ? terminal : `${px}px`, px])
       return false
     }
     // Issue #275 — relative colour syntax is computed, never a palette value. A paren-free
@@ -2688,7 +2688,10 @@ async function computeIdentityIn({ root = process.cwd(), force = false, configPa
     catch (err) { skips.push({ file: rel, reason: 'parse-error', detail: err.message }); continue }
     for (const it of items) if (it.kind === 'fontFamily') { fontItems.push(it); seeFontUsage(seeUsage, model, rel, txt, it) } // #359
   }
-  const fontProps = fontStackProps(fontItems, model.themeFontStacks, model.fontProps)
+  // #3: a family Tailwind 4's `@theme` declares is used through its class (`font-inter`), so the theme
+  // itself is what reaches it
+  const themeFonts = [...model.themeFontStacks, ...model.theme4Fonts.map((f) => ({ key: f.name, stack: fontStack(`var(--${f.prop})`) }))]
+  const fontProps = fontStackProps(fontItems, themeFonts, model.fontProps)
   // A custom property that IS a font stack, read through, is no longer a value dna could
   // not classify (the palette filter above, which runs before any usage is read, reported
   // it as one). One whose stack leads to a `var()` dna cannot resolve stays reported.
@@ -2700,7 +2703,7 @@ async function computeIdentityIn({ root = process.cwd(), force = false, configPa
     fontsSeen.set(fontKey(family), r)
   }
   for (const family of fontProps.families.values()) seeFont(family, true)
-  for (const t of model.themeFontStacks) { const p = primaryFamily(t.stack, model.fontProps); if (p?.family != null) seeFont(p.family, true) }
+  for (const t of [...model.themeFontStacks, ...model.theme4Fonts]) { const p = primaryFamily(t.stack, model.fontProps); if (p?.family != null) seeFont(p.family, true) }
   for (const it of fontItems) { const p = primaryFamily(it.stack, model.fontProps); if (p?.family != null) seeFont(p.family, !!it.declared) }
   // #328 — a DTCG font family token (or typography part) declares its family, and the entry
   // takes the first such token's name

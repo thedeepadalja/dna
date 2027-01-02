@@ -122,7 +122,7 @@ export function identityOutOfDate(cfg, model) {
       const { def } = chooseDefinition(definitions.get(name), prefer, dark)
       if (def.interpolated) { out.notCompared++; continue }
       const end = terminalOf(def, definitions, prefer, dark)
-      const n = end == null ? null : toPx(end)
+      const n = end == null ? null : model.declaredLength ? model.declaredLength(name, end) : toPx(end)
       if (n != null) out.compared++
       if (n != null && !pinnedStepSame(e, n)) push(rule, 'radius', name, px(entryPx(e.value)), px(n), { file: def.file, line: def.line })
     }

@@ -91,7 +91,7 @@ export function declaredTypeStep(name, model, prefer, dark) {
   if (!defs || routeLengthByName(name) !== 'type') return null
   const { def } = chooseDefinition(defs, prefer, dark)
   const terminal = terminalOf(def, model.propDefinitions, prefer, dark)
-  const px = terminal == null ? null : toPx(terminal)
+  const px = terminal == null ? null : model.declaredLength ? model.declaredLength(name, terminal) : toPx(terminal) // #3: a constant `calc()` too
   return px == null ? null : { px, source: { kind: 'css', ...at(def) } }
 }
 

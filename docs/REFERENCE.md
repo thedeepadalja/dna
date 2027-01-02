@@ -410,6 +410,16 @@ disagree about which files or which components count:
   text inventory: `Primary (re-export of Button from ../lib/Button — lib/Button.tsx,
   outside inventory.dirs; not read)`. A chain of `export *` that leads back to itself is
   followed once and named (`star-export-cycle`).
+- **Not components** (#3). A capitalised value made by a call that never returns a component is
+  not listed and never matched by `dna similar`: everything built with `zod`, `yup`, `valibot`,
+  `arktype` or `superstruct` (`z.object({…}).strict()`, and `Base.extend({…})` of a schema in the
+  same file), and a call of `createContext`, `createStore`, `cva`, `tv` or `createTheme` imported from
+  a package known for it (`react`, `zustand`, `redux`, `class-variance-authority`, `tailwind-variants`,
+  `@mui/material`, …; the list is `NON_COMPONENT_CALLS` in `core/library.mjs`). The same name from
+  anywhere else, such as your own `createTheme('Body', 'p')`, is still listed as a component, and so
+  is a schema built from one imported from another file of yours. Each has the reason
+  `not-a-component` in `skipped.files` in `--json`. The text inventory names them on one `ℹ` line,
+  the first five and a count of the rest.
 - **Named, not listed** (in the skip report, `skipped.files` in `--json`, each with the
   export's `name`): `unrecognised-export` — exported and capitalised, but not a shape
   above (an object, a number, an enum, a tagged template such as ``styled.div`…` ``, a
@@ -1594,7 +1604,7 @@ $ dna resolve 8px
 - **Axis.** The name decides it: `--spacing-…`, `--radius-…`, `--border-radius-…`, `--font-size-…`.
   Any other name (`--space-2`) is listed with no axis (`axis: null` in the data). dna does not guess.
 - **Which values.** `px`, `rem` (at 16px) and `pt`, also through a `var()` chain. A value dna does not read
-  as px (`calc()`, `em`, a `var()` that leads out of the token sources) is not named, and neither is a
+  as px (`calc()`, which dna resolves only under the [name the identity has for it](#the-tailwind-theme-as-identity-entries), `em`, a `var()` that leads out of the token sources) is not named, and neither is a
   bare number (`--z-modal: 10`).
 - **Defined more than once.** A property is named for each value it is given, with its other values
   beside it: `--space-m (…; 28px in @media (min-width: 40em) › :root)`. One not declared on `:root` says
@@ -2762,6 +2772,30 @@ theme's keys, from the two Tailwind sources dna already reads (#663):
   count (a Tailwind 3 `theme.fontSize` still replaces that scan, as before), and a size a
   `--text-*` holds is counted as covered (`N observed value(s) already covered by type entries —
   N declared`, listed in `typeObservedCovered`); radii and colours stay observed as before.
+  `--font-<key>` (#3) is a declared font: `--font-sans: "Inter", sans-serif` declares Inter, and
+  `--font-sans: var(--font-inter)` declares what `--font-inter` holds. `--font-weight-*`,
+  `--font-size-*`, a name ending in another font property (`--font-feature-settings`,
+  `--font-features`, `--font-heading-weight`) and a modifier such as `--font-sans--font-feature-settings` are no fonts, nor
+  is a keyword value (`--font-bold: bold`): dna names these as `unclassified-value`. A font whose value is set at run time (`next/font`) is still named as not known.
+
+**Constant `calc()` and `var()`** (#3). A custom property of a token source whose value is a `calc()` of known
+lengths is read as its px, as a radius, spacing step or text size: with `--radius: 0.625rem`,
+`--radius-sm: calc(var(--radius) - 4px)` is 6px.
+
+- **Read:** `+`, `-`, `*`, `/`, parentheses and nested `calc()` over numbers, `px`, `rem` (at 16px),
+  `pt`, and a `var()` of a property the token sources declare with such a value. A value that is only a
+  `var()`, such as `--radius-lg: var(--radius)`, is a declared 10px radius on the learned engine, and
+  never a "did you mean"; the identity records no entry `lg` for it.
+- **More than one value.** When `--radius` is set again under `.compact` or a media query, the identity
+  records the steps of the definition dna reads ([which one](#choosing-which-declaration-is-read-tokenscopes)).
+  On the learned engine the steps the other definitions make are legal too, and never a "did you mean". dna
+  reads the first 64 selectors and media queries that set such a property; the steps of any further one are judged as usual.
+- **Not read:** `%`, `em`, viewport units, `min()`, `max()`, `clamp()`, a number added to a length, a
+  division by zero, a property that refers to itself or to one dna does not know, a negative radius or
+  text size, and an expression over 1,000 characters, 24 parentheses deep or 64 properties long. These stay an
+  `unclassified-value` skip. dna never guesses a px for them.
+- **Only declarations.** A `calc()` in a rule (`padding: calc(1rem + 2px)`) or in a Tailwind 3 theme
+  config is still not read.
 
 Each entry carries the note `# declared in the Tailwind theme: theme.colors.primary.500
 (tailwind.config.js)`. A colour keyword (`transparent`, `currentColor`) is not recorded. A theme

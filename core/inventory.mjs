@@ -17,11 +17,11 @@
  * `typescript`; without it (or without config) it says so and lists nothing —
  * never a fabricated inventory.
  */
-import { withReadGuard } from './safe-read.mjs'
+import { withReadGuard, escapeName } from './safe-read.mjs'
 import { loadConfig, ConfigNotFoundError, ConfigInvalidError } from './lint.mjs'
 import { activeTypescript, withProjectTypescript, logTypescriptNote } from './ts-capability.mjs'
 import { withParseCache } from './parse-cache.mjs'
-import { readLibrary } from './library.mjs'
+import { readLibrary, NOT_A_COMPONENT } from './library.mjs'
 import { dnaLog } from './output.mjs'
 
 // Absent OR present-but-API-incompatible (see ts-capability.mjs) → reported below.
@@ -38,6 +38,9 @@ function skippedResult(skips) {
   for (const s of skips) byReason[s.reason] = (byReason[s.reason] || 0) + 1
   return { count: skips.length, byReason, files: skips.map((s) => ({ file: s.file, reason: s.reason, detail: s.detail, ...(s.name ? { name: s.name } : {}) })) }
 }
+
+/** How many exports that are no components one line names. */
+const OTHERS_SHOWN = 5
 
 /** What the props column says for an entry: its props, or (#331) what it re-exports. */
 function propsColumn(it) {
@@ -103,7 +106,10 @@ function inventoryIn({ root = process.cwd(), configPath, json = false } = {}, us
   const skipped = skippedResult(skips)
   const status = items.length ? 'report' : 'no-op'
   const logSkips = () => {
-    for (const s of skips) dnaLog(`  ⚠ skipped: ${s.file} — ${s.detail}`)
+    for (const s of skips) if (s.reason !== NOT_A_COMPONENT) dnaLog(`  ⚠ skipped: ${s.file} — ${s.detail}`)
+    // #3: a schema, a context, a store: what it is is known, so one line names them, and --json lists each
+    const others = skips.filter((s) => s.reason === NOT_A_COMPONENT)
+    if (others.length) dnaLog(`  ℹ ${others.length} exported value(s) not listed, not components (schemas, contexts, stores, class variants, themes): ${others.slice(0, OTHERS_SHOWN).map((s) => `${escapeName(s.name)} (${escapeName(s.file)})`).join(', ')}${others.length > OTHERS_SHOWN ? `, and ${others.length - OTHERS_SHOWN} more: \`dna inventory --json\` lists each` : ''}`)
     for (const p of library.missingDirs) dnaLog(`  ⚠ ${p.message}`)
   }
   // count/components are returned alongside status/code on every branch (not just the
