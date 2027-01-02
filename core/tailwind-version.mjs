@@ -198,6 +198,28 @@ function lockedVersions(dir, top, ranges) {
 
 const three = (v) => /^3\./.test(v)
 
+/** #2: the major of the `tailwindcss` installed for `root` (the nearest `node_modules` up to the
+ *  repository root, its package.json read as text), or null when none is found or readable. */
+export function installedTailwindMajor(root) {
+  const start = path.resolve(root)
+  const top = repoRoot(start)
+  for (let d = start; ; d = path.dirname(d)) {
+    const file = path.join(d, 'node_modules', 'tailwindcss', 'package.json')
+    if (exists(file)) {
+      // pnpm links the package inside the repository's own node_modules/.pnpm
+      try { return Number(/^(\d+)\./.exec(JSON.parse(readText(file, MAX_PACKAGE_JSON, top)).version)?.[1]) || null } catch { return null }
+    }
+    if (d === top || path.dirname(d) === d) return null
+  }
+}
+
+/** #2: whether the nearest package.json lists a build package that exists for Tailwind 4 only. */
+export function declaresTailwind4Build(root) {
+  const start = path.resolve(root)
+  const pkg = nearestPackage(start, repoRoot(start))?.pkg
+  return !!pkg && typeof pkg === 'object' && DEP_SECTIONS.some((s) => ['vite', 'postcss', 'cli'].some((n) => typeof pkg[s]?.[`@tailwindcss/${n}`] === 'string'))
+}
+
 /** See the header. */
 export function readTailwind3(root) {
   try {

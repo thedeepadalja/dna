@@ -147,8 +147,10 @@ export async function runCheckCn({ root = process.cwd(), configPath } = {}) {
   const logConfigLoad = () => { for (const s of configLoad) dnaLog(`  ${themeConfigLine(s, CN_THEME_CONFIG_CONSEQUENCE[s.reason])}`) }
   const withConfigLoad = (result) => (configLoad.length ? { ...result, configLoad } : result)
 
-  const sizes = [...model.fontTokens.keys()].map((n) => 'text-' + n)
-  const colors = [...model.colorTokens].filter((n) => model.varDefs.has(n)).map((n) => 'text-' + n)
+  // #2: the classes as the project writes them: with its Tailwind 3 class prefix, when it has one
+  const text = `${model.classPrefix ?? ''}text-`
+  const sizes = [...model.fontTokens.keys()].map((n) => text + n)
+  const colors = [...model.colorTokens].filter((n) => model.varDefs.has(n)).map((n) => text + n)
   const sample = colors.slice(0, cnCfg.colorSample || 6)
   // empty identity → nothing was verified; that must never render as a pass.
   if (!sizes.length || !sample.length) {

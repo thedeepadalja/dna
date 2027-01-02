@@ -6540,6 +6540,58 @@ resolves one only when it needs to: the backlog has candidates, its text holds a
   called (a counter) is therefore read from its first call, which can differ from what
   Tailwind builds.
 
+  <a id="tailwind-3-class-prefix"></a>**Tailwind 3 class prefix.** With `prefix: 'tw-'` in the
+  Tailwind config, dna reads `tw-p-[13px]` as `p-[13px]`, and prints and writes it with the
+  prefix. This covers `dna start`, `dna check` and its `--fix`, the counts in
+  `.dna/usage.json`, `dna similar`, `check:cn`, `unknown-utility` and
+  `contradicting-utilities`. The prefix is never guessed from the class names in your files. dna
+  takes the first of these that answers:
+
+  1. the loaded `tailwind.config.*`: its `prefix` string, or that of one of its `presets`;
+  2. when the config was not loaded (`--no-exec-config`, a load error, or not in `tokenSources`),
+     a plain `prefix: 'tw-'` string in its source, which is parsed and never run;
+  3. `tailwind.prefix` in the `components.json` at the project root, when it ends in `-`. dna uses
+     it when there is no Tailwind config, or when the config cannot tell: a prefix dna cannot read,
+     or a source that dna cannot follow, such as one that spreads an import or passes the config to
+     a function.
+
+  A config that sets no prefix, or `prefix: ''`, is an answer too: no prefix, whatever
+  `components.json` says. A prefix without a hyphen (`prefix: 'tw'`, so
+  `twp-4`) counts only from the Tailwind config.
+
+  Variants, `!` and `-` are read as Tailwind 3 reads them: `md:tw-text-[11px]`, `!tw-p-2`,
+  `hover:-tw-mt-2`. A class without the prefix (`p-[13px]`) is not a Tailwind class in such a
+  project, so no rule judges it.
+
+  If the config sets a prefix dna cannot read (a computed value under `--no-exec-config`, or a
+  value that is not a string), every command that reads the config says so:
+  a `⚠ class-prefix-not-read` line names the file and what dna did instead. To clear it, write the
+  prefix as a plain string. `dna similar` prints the line too (`classPrefixNotRead` in MCP
+  `dna_similar`), and loads the config only when its source has the word `prefix` and dna
+  cannot tell from the source what it sets.
+
+  Limits:
+  - There is one prefix per project root. In a monorepo checked from the top, the prefix of the one
+    config dna reads applies to every file. Where packages use different prefixes, run dna inside
+    each package.
+  - When the config is not run, a prefix that comes from outside the file (an imported object or
+    preset, a function of another module) is not seen, and only the `config-load-error` line says
+    the config was not read. `dna similar` reads the source first, and does not see one either when
+    the file never says `prefix`.
+  - Inside `cn()` or `twMerge()`, when the config names no `cn` module, dna does not know whether
+    your helper is set up for the prefix. It reports two classes that set the same properties and
+    does not say which one applies.
+  - `check:rendered` finds elements by their class names and does not read prefixed ones yet.
+    `data-ds-size` works as before.
+
+  Tailwind 4 is unchanged: its `tw:p-4` is a variant, and a prefix in `components.json` or a
+  JavaScript config is not used when the project is on Tailwind 4. dna takes the version from
+  `package.json`, the lockfile or `node_modules`. Without those, a `@tailwindcss/vite`, `postcss` or
+  `cli` package or an `@import "tailwindcss"` in a token source means Tailwind 4, and
+  `@tailwind base` or `components` means Tailwind 3. If nothing tells, a config's `tw-` is used, and
+  a `tw` without a hyphen is not: a `⚠ class-prefix-not-read` line says so, and listing
+  `tailwindcss` in `package.json` clears it.
+
   <a id="more-than-one-theme-config"></a>**More than one theme config.** dna reads **one**
   `tailwind.config.*` per project root, because that is what Tailwind does: it loads
   exactly one config — `tailwind.config.js` in the directory it runs in, else `.cjs`,

@@ -26,7 +26,7 @@
  *     - `read(kind, material, at, opts)` → a fact, an array of facts, or null. `at` is
  *       `{ file, line }` (read-only; `line` may be computed when read, so read it, never keep
  *       the object); `opts` holds reader settings only (`readerOpts`, core/resolvers.mjs:
- *       `classHelpers`, `variantModules`, `fonts`, `themes`). A dialect never sees the identity,
+ *       `classHelpers`, `variantModules`, `fonts`, `themes`, `classPrefix`). A dialect never sees the identity,
  *       the token model, bind or judge: what a value MEANS in the system is core/bind.mjs's.
  *   A fact is `{ file, line, kind, prop, value, unit?, source, variants? }` with the dialect's
  *   whole reading under `DETAIL` — made with `factOf` (core/fact.mjs), the one way to make one:

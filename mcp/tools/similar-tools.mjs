@@ -190,6 +190,8 @@ export const similarToolGroup = {
         if (result.merge) payload.merge = result.merge
         // #330 — the project's own typescript could not be used and dna's was
         if (result.typescriptNote) payload.typescriptNote = result.typescriptNote
+        // #2: the Tailwind config sets a class prefix dna could not read: `{ file, section, reason, detail }`; absent otherwise
+        if (result.classPrefixNotRead) payload.classPrefixNotRead = result.classPrefixNotRead
         // #400 — `.dna/state.json` exists but could not be used (the run went on from an empty state); absent otherwise
         if (result.stateWarning) payload.stateWarning = result.stateWarning
         // Issue #334 — an `--audit` run whose summary could not be written to state.json:

@@ -42,7 +42,7 @@ import { NEAR_MISS, UNUSUAL } from './judge.mjs' // #540
 import { readNearMatch } from './near-match.mjs' // #367 — the `rules` line names a `nearMatch` value not used
 import { learnConfigProblems } from './system-declared.mjs' // #539 — and a `learn` value not used
 import { EXEC_DISABLED_DETAIL, execConfigEnabled } from './exec-config.mjs'
-import { TOKEN_SOURCE_ENTRY_FIX, TOKEN_SOURCE_NO_MATCH_FIX, MATCHES_NO_FILE, CASE_ONLY, buildModel, themeConfigSkips, expandTokenSources, CONFIG_NOT_READ, THEME_SECTION_NOT_READ, THEME_KEY_FAILS, expandGlobs, STYLESHEET_RE } from './model.mjs'
+import { TOKEN_SOURCE_ENTRY_FIX, TOKEN_SOURCE_NO_MATCH_FIX, MATCHES_NO_FILE, CASE_ONLY, buildModel, themeConfigSkips, expandTokenSources, resolveClassPrefix, CONFIG_NOT_READ, THEME_SECTION_NOT_READ, THEME_KEY_FAILS, expandGlobs, STYLESHEET_RE } from './model.mjs'
 import { unreviewedValues, unreviewedSummary, reviewNoteDisagreements, noteFacts, OBSERVATION_BLOCKS } from './backlog.mjs'
 import { walkDecisions, driftSummary, driftFixes, driftNotCheckedText, driftKindText, DRIFT_KINDS } from './decisions.mjs'
 import { readTokenScopes, scopeMatches, staleChoices, chooseDefinition, redefinedRecords, preferSuggestions, tokenScopesHintLines, darkModeVariant, darkModeVariantText, darkModeNotReadLine, OUTSIDE_DARK_MODE } from './token-scopes.mjs'
@@ -914,12 +914,16 @@ async function checkThemeConfig(root, configPath) {
   let cfg
   try { cfg = loadConfig(root, configPath) } catch { return null } // the `rules` check reports an unreadable ds-lint config
   if (!cfg) return null
-  let configs
-  try { configs = expandTokenSources(cfg.tokenSources || [], root).configs } catch { return null }
+  let configs, files
+  try { ({ configs, files } = expandTokenSources(cfg.tokenSources || [], root)) } catch { return null }
   const tc = (await systemSource('tailwind-config').load(root, { configs, readTheme: false })).outcome // #520: through the Tailwind system source, the loader's outcome only (as before)
   const sections = tc?.loaded === true ? tc.sectionsNotRead ?? [] : []
   const failing = tc?.loaded === true ? tc.keysFailing ?? [] : [] // #324 (item 2)
-  if (!tc || (tc.loaded === true && !tc.notRead.length && !sections.length && !failing.length)) return null
+  const { problem: prefix, fix: prefixFix = '' } = await resolveClassPrefix(root, tc ?? null, files) // #2: a class prefix the config sets and dna could not read
+  const prefixDetail = prefix ? `${prefix.file} ${prefix.section} was not read (${prefix.reason}): ${prefix.detail}` : ''
+  const classPrefixNotRead = prefix ? { classPrefixNotRead: prefix } : {}
+  if (!tc) return prefix ? { id: 'theme-config', status: 'warn', detail: prefixDetail, fix: prefixFix, ...classPrefixNotRead } : null
+  if (tc.loaded === true && !tc.notRead.length && !sections.length && !failing.length && !prefix) return null
   // #261 — further theme configs that matched the token sources and were not executed.
   const notRead = tc.notRead.map((n) => n.file)
   const notReadDetail = notRead.length
@@ -937,10 +941,11 @@ async function checkThemeConfig(root, configPath) {
     return {
       id: 'theme-config',
       status: 'warn',
-      detail: [sectionDetail, failingDetail, notReadDetail].filter(Boolean).join('. Also: '),
-      fix: [sectionFix, failingFix, notReadFix].filter(Boolean).join('; and '),
+      detail: [sectionDetail, failingDetail, prefixDetail, notReadDetail].filter(Boolean).join('. Also: '),
+      fix: [sectionFix, failingFix, prefixFix, notReadFix].filter(Boolean).join('; and '),
       ...(sections.length ? { themeSectionsNotRead: sections.map((s) => ({ file: tc.file, section: s.section, reason: THEME_SECTION_NOT_READ, detail: s.detail })) } : {}),
       ...(failing.length ? { themeKeysFailing: failing.map((s) => ({ file: tc.file, section: s.section, reason: THEME_KEY_FAILS, detail: s.detail })) } : {}),
+      ...classPrefixNotRead,
       ...themeConfigsNotRead,
     }
   }
@@ -950,9 +955,10 @@ async function checkThemeConfig(root, configPath) {
   return {
     id: 'theme-config',
     status: 'warn',
-    detail: `${tc.file} could not be loaded (${tc.reason}) — ${tc.detail}. Its theme (colours, radius, type scale, spacing scale) is not being read: ${consequence}${notReadDetail ? `. Also: ${notReadDetail}` : ''}`,
+    detail: `${tc.file} could not be loaded (${tc.reason}) — ${tc.detail}. Its theme (colours, radius, type scale, spacing scale) is not being read: ${consequence}${prefixDetail ? `. Also: ${prefixDetail}` : ''}${notReadDetail ? `. Also: ${notReadDetail}` : ''}`,
     fix: tc.detail === EXEC_DISABLED_DETAIL ? `run dna without --no-exec-config (or execConfig: false) to read ${tc.file}${notReadFix ? `; and ${notReadFix}` : ''}` : `make ${tc.file} importable where dna runs (install the project's dependencies, or fix the error above), then re-run ${cfg.identity ? '`dna check`' : '`dna start`'}${notReadFix ? `; and ${notReadFix}` : ''}`,
     themeConfig: { file: tc.file, reason: tc.reason, detail: tc.detail },
+    ...classPrefixNotRead,
     ...themeConfigsNotRead,
   }
 }

@@ -83,6 +83,20 @@ function variantSegmentOk(seg) {
 }
 
 /**
+ * Issue #2: `body` (a class without its variants and its `!`) without the project's Tailwind 3
+ * class prefix, its `-` kept in front (`-tw-mt-2` → `-mt-2`), or null when it does not carry the
+ * prefix: Tailwind then makes nothing for it, so it is no utility. As Tailwind 3.4 reads it: the
+ * sign stands before a prefix that ends in `-` or after any prefix (`-tw-mt-2`, `tw--mt-2`; with
+ * the prefix `tw`, `tw-mt-2` is the negative margin and `-twmt-2` is no class). Plain string
+ * comparison: a prefix may hold any character. No prefix: `body` as it is.
+ */
+export function stripClassPrefix(body, prefix) {
+  if (!prefix) return body
+  if (prefix.endsWith('-') && body.startsWith(`-${prefix}`)) return `-${body.slice(prefix.length + 1)}`
+  return body.startsWith(prefix) ? body.slice(prefix.length) : null
+}
+
+/**
  * One class token as written → `{ raw, variants, important, negative, base, lead, trail }`:
  *   - `variants` every variant before the utility, with its colon (`md:hover:`), split at a
  *     colon outside brackets and parentheses (`splitVariants`, #481), so `[&>*]:p-2` and
@@ -93,11 +107,23 @@ function variantSegmentOk(seg) {
  *   - `lead` / `trail` what stands before and after `base` in `raw`, so a suggestion for the
  *     base is written back in the token's own form (`lead + base + trail === raw`).
  * `null` for an empty token or one that is only variants.
+ * #2: `prefix`, the project's Tailwind 3 class prefix: `base` is then the utility without it, and
+ * `lead` holds it where it is written (`hover:-tw-mt-2` → lead `hover:-tw-`, base `mt-2`), so a
+ * suggestion keeps the prefix. A token without the prefix is no Tailwind class: `null`. An
+ * arbitrary property (`[mask-type:alpha]`) takes no prefix and is read as it is.
  */
-export function splitClassToken(raw) {
+export function splitClassToken(raw, prefix = '') {
   let { variants, rest: base } = splitVariants(raw)
   let important = ''
   if (base.startsWith('!')) { important = '!'; base = base.slice(1) } else if (base.endsWith('!')) { important = '!end'; base = base.slice(0, -1) }
+  if (prefix && !base.startsWith('[')) {
+    const bare = stripClassPrefix(base, prefix)
+    const negative = bare != null && bare.startsWith('-')
+    const utility = negative ? bare.slice(1) : bare
+    if (!utility) return null
+    const trail = important === '!end' ? '!' : ''
+    return { raw: String(raw), variants, important, negative, base: utility, lead: variants + (important === '!' ? '!' : '') + base.slice(0, base.length - utility.length), trail }
+  }
   let negative = false
   if (base.startsWith('-')) { negative = true; base = base.slice(1) }
   if (!base) return null

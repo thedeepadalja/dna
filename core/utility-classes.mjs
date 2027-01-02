@@ -238,16 +238,19 @@ export async function runUtilityChecks({ root, cfg, model, strings, defined, sty
   const classList = [...new Set(classes)]
   const classJob = classList.length ? tailwindJob(root, model, classStylesheets ?? stylesheets) : null
   const tokenNames = projectTokenNames(model)
+  // #2: the project's Tailwind 3 class prefix: a token without it is no utility and is not asked
+  // about; a stylesheet defines a class, and Tailwind is asked about it, by its name as written
+  const prefix3 = model.classPrefix ?? ''
   const isDefined = (s) => {
     const { stem } = splitModifier(s.base)
-    for (const n of [s.raw, s.base, stem, s.negative ? `-${s.base}` : null]) if (n && defined.names.has(n)) return true
-    for (const p of defined.prefixes) if (s.base.startsWith(p)) return true
+    for (const n of [s.raw, prefix3 + s.base, prefix3 + stem, s.negative ? `-${prefix3}${s.base}` : null]) if (n && defined.names.has(n)) return true
+    for (const p of defined.prefixes) if ((prefix3 + s.base).startsWith(p)) return true
     return false
   }
   // unknown-utility: the tokens Tailwind must be asked about
   const candidates = new Map() // raw → { raw, base, stem, modifier, lead, trail, sites }
   if (on.unknown) strings.forEach((str, si) => { for (const raw of str.tokens) {
-    const s = splitClassToken(raw)
+    const s = splitClassToken(raw, prefix3)
     if (!s || isArbitraryBase(s.base)) continue
     const prefix = axisPrefixOf(s.base)
     if (!prefix) continue
@@ -263,13 +266,13 @@ export async function runUtilityChecks({ root, cfg, model, strings, defined, sty
   if (on.contradicting) strings.forEach((str, si) => {
     const byKey = new Map()
     for (const raw of new Set(str.tokens)) {
-      const s = splitClassToken(raw)
+      const s = splitClassToken(raw, prefix3)
       if (!s) continue
       const key = `${s.variants}|${s.important ? '!' : ''}`
       if (!byKey.has(key)) byKey.set(key, [])
       byKey.get(key).push(s)
     }
-    for (const list of byKey.values()) if (list.length > 1) groups.push({ str, si, tokens: list.map((s) => s.raw), bases: list.map((s) => `${s.negative ? '-' : ''}${s.base}`), splits: list })
+    for (const list of byKey.values()) if (list.length > 1) groups.push({ str, si, tokens: list.map((s) => s.raw), bases: list.map((s) => (prefix3 ? s.raw.slice(s.variants.length + (s.important === '!' ? 1 : 0), s.raw.length - s.trail.length) : `${s.negative ? '-' : ''}${s.base}`)), splits: list, ...(prefix3 ? { bare: list.map((s) => `${s.variants}${s.important === '!' ? '!' : ''}${s.negative ? '-' : ''}${s.base}${s.trail}`) } : {}) })
   })
   if (!candidates.size && !groups.length) {
     if (classList.length) result.classes = classJob.reason ? noClasses(classJob) : classesFrom(await askChild(root, { root, tailwind: classJob, merge: null, candidates: [], classes: classList, groups: [] }, timeoutMs), classJob.version, classList)
@@ -298,7 +301,8 @@ export async function runUtilityChecks({ root, cfg, model, strings, defined, sty
         tailwind: twJob,
         merge: mergeJob,
         candidates: twJob ? [...candidates.values()].map(({ sites, ...c }) => c) : [],
-        groups: mergeJob ? groups.map((g) => ({ tokens: g.tokens, bases: g.bases })) : [],
+        groups: mergeJob ? groups.map((g) => ({ tokens: g.tokens, bases: g.bases, ...(g.bare ? { bare: g.bare } : {}) })) : [],
+        ...(prefix3 ? { prefix: prefix3 } : {}),
         ...(fold ? { classes: classList } : {}),
       }, timeoutMs)
     : null
@@ -342,7 +346,10 @@ export async function runUtilityChecks({ root, cfg, model, strings, defined, sty
     else groups.forEach((g, gi) => {
       for (const p of answer.groups?.[gi] ?? []) {
         const a = g.splits[p.i], b = g.splits[p.j]
-        const verdict = pairVerdict(a.raw, b.raw, p, g.str.merge, g.str.mergeUnknown ?? null)
+        // #2: tailwind-merge merges prefixed classes only when it is configured with the prefix,
+        // and dna has not seen the project's helper: whether it merges these two is not known
+        const unsure = prefix3 && mergeJob?.kind === 'tailwind-merge' ? g.str.merge : null
+        const verdict = pairVerdict(a.raw, b.raw, p, unsure ? null : g.str.merge, g.str.mergeUnknown ?? unsure ?? null)
         if (!verdict) continue
         result.findings.push({ rule: CONTRADICTING_UTILITIES, file: g.str.file, line: g.str.line, value: `${a.raw} ${b.raw} → ${verdict.text}`, pair: { first: a.raw, second: b.raw, applies: verdict.applies }, si: g.si })
       }

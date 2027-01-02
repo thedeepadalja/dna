@@ -30,7 +30,7 @@ import path from 'node:path'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import postcss from 'postcss'
-import { cssClassNamesOf, nearestNames, propsOfRoot } from './class-names.mjs'
+import { cssClassNamesOf, nearestNames, propsOfRoot, stripClassPrefix } from './class-names.mjs'
 import { watchParent } from './child-reaper.mjs'
 
 const firstLine = (e) => String(e?.message ?? e).split('\n').map((l) => l.trim()).find(Boolean) || String(e)
@@ -213,10 +213,14 @@ process.on('message', async (job) => {
       // #469 — exact classes asked for their CSS (`dna check --fix`, the prefer-token-class hint):
       // whether Tailwind makes each, and the CSS it makes, which the parent compares
       for (const c of job.classes ?? []) { const css = tw.css(c); answer.classes[c] = { valid: css != null, css } }
+      // #2: `job.prefix`, the project's Tailwind 3 class prefix: a candidate's `base` and `stem` come
+      // without it (its `lead` holds it), and Tailwind's own list names its classes with it
+      const prefix = job.prefix ?? ''
+      const names = prefix && job.candidates.length ? new Set([...tw.names].map((n) => stripClassPrefix(n, prefix)).filter(Boolean)) : tw.names
       for (const c of job.candidates) {
-        const stemValid = c.stem !== c.base && tw.valid(c.stem)
-        if (tw.valid(c.raw) || tw.valid(c.base) || stemValid) { answer.candidates[c.raw] = { valid: true }; continue }
-        const suggestions = nearestNames(c.stem, tw.names).map((s) => `${c.lead}${s}${c.modifier}${c.trail}`).filter((s) => tw.valid(s))
+        const stemValid = c.stem !== c.base && tw.valid(prefix + c.stem)
+        if (tw.valid(c.raw) || tw.valid(prefix + c.base) || stemValid) { answer.candidates[c.raw] = { valid: true }; continue }
+        const suggestions = nearestNames(c.stem, names).map((s) => `${c.lead}${s}${c.modifier}${c.trail}`).filter((s) => tw.valid(s))
         answer.candidates[c.raw] = { valid: false, suggestions }
       }
     }
@@ -229,12 +233,15 @@ process.on('message', async (job) => {
         const has = (out, c) => out.split(/\s+/).includes(c)
         for (const g of job.groups) {
           const pairs = []
-          const kept = merge(g.tokens.join(' '))
-          g.tokens.forEach((a, i) => {
+          // #2: the installed tailwind-merge does not know the prefix: it is asked about the same
+          // classes without it. The project's own cn() is asked about them as written
+          const asked = job.merge.kind === 'tailwind-merge' && g.bare ? g.bare : g.tokens
+          const kept = merge(asked.join(' '))
+          asked.forEach((a, i) => {
             if (has(kept, a)) return
             let j = -1
-            for (let k = g.tokens.length - 1; k > i; k--) {
-              const b = g.tokens[k]
+            for (let k = asked.length - 1; k > i; k--) {
+              const b = asked[k]
               if (b === a) continue
               const out = merge(`${a} ${b}`)
               if (!has(out, a) && has(out, b)) { j = k; break }

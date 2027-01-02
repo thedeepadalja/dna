@@ -3573,6 +3573,7 @@ async function lintIn({ root = process.cwd(), audit = false, base = 'HEAD', conf
   // Issue #253 — and the theme config, when it could not be loaded.
   if (configLoadFailed) skippedSuffix += `${skippedSuffix ? ' ·' : ' —'} ${configLoadFailed} theme config not loaded`
   if (configNotRead) skippedSuffix += `${skippedSuffix ? ' ·' : ' —'} ${configNotRead} theme config(s) not read`
+  if (model.classPrefixNotRead) skippedSuffix += `${skippedSuffix ? ' ·' : ' \u2014'} class prefix not read` // #2
   if (sectionsNotRead) skippedSuffix += `${skippedSuffix ? ' ·' : ' —'} ${sectionsNotRead} theme section(s) not read`
   if (tokenFileSkips.length) skippedSuffix += `${skippedSuffix ? ' ·' : ' —'} ${tokenFileSkips.length} token file(s) not read`
   if (tokenConflictSkips.length) skippedSuffix += `${skippedSuffix ? ' ·' : ' —'} ${tokenConflictSkips.length} token(s) declared with conflicting values`
