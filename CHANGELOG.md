@@ -4,6 +4,15 @@ Dates are npm publish dates (UTC) for `@calibrate-ds/dna`. A version marked `not
 
 ## Unreleased
 
+**Tailwind 4 theme fonts and `calc()` lengths are read, and schemas, contexts and stores are no longer components (#3)**
+- **Affected versions.** 0.2.46 and earlier. On a new shadcn project with Tailwind 4, `dna start` printed `⚠ unclassified-value` for `--font-sans` and for each `--radius-*: calc(var(--radius) - 4px)`. `dna inventory` listed `export const UserSchema = z.object({…})` as a component.
+- **Theme fonts.** `--font-<key>` in a top-level `@theme` is a declared font. Names and values of other font properties (`--font-feature-settings`, `--font-bold: bold`) are not.
+- **Constant `calc()`.** A custom property whose `calc()` holds only known lengths and numbers, also through `var()`, is read as its px: shadcn's `sm`, `md` and `xl` radii are 6, 8 and 14px. On the learned engine a length that is only a `var()` (`--radius-lg: var(--radius)`, 10px) is declared too, and when `--radius` has other values under a selector or a media query, so are the steps they make. Anything that depends on the page (`%`, `em`, viewport units, `min()`, `max()`, `clamp()`) or refers to itself is still named as not read.
+- **Inventory and `dna similar`.** A capitalised value made by `zod`, `yup`, `valibot`, `arktype` or `superstruct`, or by `createContext`, `createStore`, `cva`, `tv` or `createTheme` of a package known for it, is no component. `dna inventory` names these on one `ℹ` line, and `--json` gives each the reason `not-a-component`. Your own factories (`make('Body', 'p')`) are still listed.
+- **Upgrade note.** In a project with such values, `dna check` accepts those lengths from now on, and a value close to a `calc()` one becomes a near miss: an arbitrary class such as `rounded-[13px]` beside a 14px step is an error on the learned engine, where it was a warning. `dna doctor` can say the identity is out of date. Run `dna start --force` and commit `.dna/`.
+- **Known limits.** `dna resolve 6px` names a `calc()` length only once the identity holds it. A schema built from one imported from another file is still listed as a component.
+- **Tests.** `check:tw4-theme-fonts-calc` and `check:library-non-components` (new).
+
 **Tailwind 3 projects with a class prefix are checked (#2)**
 - **Affected versions.** 0.2.46 and earlier. With `prefix: 'tw-'` in `tailwind.config.*`, dna read none of the prefixed classes: `dna check` on a file full of them printed `nothing to check` and exited 0.
 - **Fix.** `dna start`, `dna check`, `--fix`, the usage counts, `dna similar`, `check:cn`, `unknown-utility` and `contradicting-utilities` read `tw-p-[13px]` as `p-[13px]`, and print and write it with the prefix.

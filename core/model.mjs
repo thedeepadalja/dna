@@ -23,6 +23,7 @@ import { currentEngine } from './engine.mjs'
 import { readUsage } from './usage-file.mjs' // #538
 import { CSS_CUSTOM_PROPERTIES, definitionsByName, declContextSegments, declContext, customPropDefinitions } from './source-css-props.mjs'
 import { TAILWIND_CONFIG, UNCLASSIFIED_VALUE, TOKEN_CONFIG_RE, CONFIG_LOAD_ERROR, CONFIG_NOT_READ, TAILWIND_CONFIG_ORDER, THEME_SECTION_NOT_READ, THEME_KEY_FAILS, reloadThemeConfigOnEdit, loadThemeConfigInItsRoot, mergeThemeExtend, loadTokenConfig, resolveClassPrefix, classPrefixWithoutModel, CLASS_PREFIX_NOT_READ } from './source-tailwind-config.mjs'
+import { declaredLengthReader } from './calc-length.mjs'
 import { TAILWIND_THEME, THEME_COLOR_PREFIX, isThemeBlock, isThemeLinkTo, themeSizeUnread } from './source-tailwind-theme.mjs'
 import { carriedThemeTokens } from './theme-tokens.mjs' // #663
 import { DTCG } from './source-dtcg.mjs'
@@ -293,7 +294,9 @@ export async function buildModel(cfg, root, opts = {}) {
   // Issue #673 — the type steps `fontTokens` holds from the `@theme` alone (not a theme config's own
   // key): they do not stop `dna start` reading the sizes the CSS uses, as a theme config's do
   const theme4TypeNames = new Set()
+  const theme4Fonts = [] // #3: the `@theme` `--font-<key>` families: [{ name, prop, stack, file, line }]
   for (const d of theme4?.declared ?? []) {
+    if (d.kind === 'fontFamily') theme4Fonts.push(d)
     if (d.kind !== 'radius' && d.kind !== 'fontSize') continue
     theme4Lengths.set(d.prop, d)
     if (d.kind === 'fontSize' && !fontTokens.has(d.name)) { fontTokens.set(d.name, d.px); theme4TypeNames.add(d.name) }
@@ -306,6 +309,7 @@ export async function buildModel(cfg, root, opts = {}) {
   // config that did not load, so its `darkMode` is not known either.
   // A Tailwind 4 `@custom-variant dark` in a token source is named as not read (`notRead`).
   const darkVariant = darkModeVariant(tokenConfig, darkCustomVariants)
+  const declaredLength = declaredLengthReader(propDefs, prefer, darkVariant) // #3: a plain length or a constant `calc()`
   for (const [name, defs] of propDefs) {
     const { def } = chooseDefinition(defs, prefer, darkVariant)
     const stack = def.interpolated ? null : fontStack(def.value)
@@ -612,7 +616,7 @@ export async function buildModel(cfg, root, opts = {}) {
       const { kind, name, permitted, ...rec } = d
       // #754 — a default size `@theme` sets to a value dna does not read: still declared, as before,
       // marked as not known to be the px the class has
-      if (!permitted) { put(kind, name, kind === 'fontSize' && themeSizeUnread(propDefs, name) ? { ...rec, valueUnread: true } : rec); continue }
+      if (!permitted) { put(kind, name, kind === 'fontSize' && themeSizeUnread(propDefs, name, declaredLength) ? { ...rec, valueUnread: true } : rec); continue }
       const m = permittedValues.get(kind)
       if (m && !m.has(name) && !declaredValues.get(kind)?.has(name)) m.set(name, rec)
     }
@@ -662,6 +666,8 @@ export async function buildModel(cfg, root, opts = {}) {
     themeColorByStem, // #469 — the same, class stem → token name (how `bg-x` is read back)
     themeConfigColorNames, // #663 — the colour names the Tailwind 3 config's theme declares (core/bind.mjs)
     themeConfigTokens, // #663 — its colours and radius steps as written, for `dna start`
+    theme4Fonts, // #3: the font families a Tailwind 4 `@theme` declares (`--font-<key>`)
+    declaredLength, // #3: (name, value) → px | null, core/calc-length.mjs
     theme4Lengths, // #663 — Tailwind 4 `@theme` `--text-*` / `--radius-*` lengths, by custom property name
     theme4TypeNames, // #673 — the `fontTokens` names the `@theme` declares (`dna start` still scans the CSS sizes)
     fontTokens,

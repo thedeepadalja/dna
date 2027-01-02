@@ -11,7 +11,9 @@
 import { wholeVarRefName, varRefNames } from './custom-props.mjs'
 import { definitionsByName } from './source-css-props.mjs'
 import { DEFAULT_AXES, tailwindDefaults, isDefaultSpacingBase } from './source-tailwind-defaults.mjs'
-import { toPx } from './style-syntax.mjs'
+import { declaredLengthReader } from './calc-length.mjs'
+import { darkModeVariant, readTokenScopes } from './token-scopes.mjs'
+import { fontStack } from './fonts.mjs'
 
 /** Issue #469 — the custom-property prefix of a Tailwind 4 theme colour (`--color-x`). */
 export const THEME_COLOR_PREFIX = 'color-'
@@ -36,8 +38,10 @@ export const isThemeLinkTo = (def, stem) => !def.interpolated && !String(def.val
  *      Tailwind 4 makes utilities of (`x`: `bg-x`), `file`/`line` its first `@theme`
  *      definition, `bridge` true when an `@theme` definition of it is exactly `var(--x)` (#478).
  *      #663 — and one `{ kind: 'fontSize' | 'radius', name, prop, px, file, line }` per `--text-<key>`
- *      / `--radius-<key>` length defined there (the theme key is the name). Other theme namespaces
- *      (`--spacing-*`, `--font-*`) are not mapped, as before;
+ *      / `--radius-<key>` length defined there (the theme key is the name), a constant `calc()` read
+ *      as the length it is (#3, core/calc-length.mjs), and one `{ kind: 'fontFamily', name, prop,
+ *      stack, file, line }` per `--font-<key>` font list (#3: the class is `font-<key>`). `--spacing-*`
+ *      is not mapped here: its name routes it (core/token-axes.mjs);
  *    - `modes`, `notes`: empty — the `@custom-variant dark` at-rules and an unread stylesheet
  *      are the CSS source's;
  *    - `outcome`: `{ referencedApartFromBridges }` — the names a definition other than a
@@ -51,8 +55,10 @@ export const isThemeLinkTo = (def, stem) => !def.interpolated && !String(def.val
 export const TAILWIND_THEME = Object.freeze({
   id: 'tailwind-theme',
   detect: (root, { loaded, defaults = false } = {}) => (loaded?.get('css-custom-properties')?.declared ?? []).some((d) => isThemeBlock(d.segments)) || (defaults && importsTailwindTheme(loaded)),
-  load(root, { loaded, defaults = false } = {}) {
-    const propDefs = definitionsByName(loaded?.get('css-custom-properties')?.declared ?? [])
+  load(root, { cfg, loaded, defaults = false } = {}) {
+    const css = loaded?.get('css-custom-properties')
+    const propDefs = definitionsByName(css?.declared ?? [])
+    const pxOf = declaredLengthReader(propDefs, readTokenScopes(cfg).prefer, darkModeVariant(loaded?.get('tailwind-config')?.outcome ?? null, css?.modes ?? []))
     const declared = []
     for (const [name, defs] of propDefs) {
       if (!name.startsWith(THEME_COLOR_PREFIX) || name.length <= THEME_COLOR_PREFIX.length) continue
@@ -65,14 +71,26 @@ export const TAILWIND_THEME = Object.freeze({
     // `--radius-lg: 0.5rem`): `{ kind: 'fontSize' | 'radius', name, prop, px, file, line }`, `name` the
     // theme key (`sm`, `lg`: the class is `text-sm`, `rounded-lg`), `prop` the custom property. The
     // last `@theme` definition is read, as Tailwind reads it; `--text-sm--line-height` is no size. A
-    // definition that is not a length is left to the CSS source, which names it as before.
+    // definition that is not a length is left to the CSS source, which names it as before, and so is
+    // one that is only a `var()`: what it leads to is the token.
     for (const [name, defs] of propDefs) {
       const ns = THEME_LENGTHS.find((l) => name.startsWith(l.prefix) && name.length > l.prefix.length)
       if (!ns || name.includes('--')) continue
       const def = defs.filter((d) => isThemeBlock(d.segments)).at(-1)
-      const px = def && !def.interpolated ? toPx(def.value) : null
+      const px = def && !def.interpolated && wholeVarRefName(def.value) == null ? pxOf(name, def.value) : null
       if (px == null) continue
       declared.push({ kind: ns.kind, name: name.slice(ns.prefix.length), prop: name, px, file: def.file, line: def.line })
+    }
+    // #3: the font families a top-level `@theme` declares (`--font-inter: 'Inter', sans-serif`), used
+    // through the class and so reached by no `font-family`. `--font-weight-*` is another namespace,
+    // `--font-size-*` a length, and `--font-sans--font-feature-settings` a part of `--font-sans`.
+    for (const [name, defs] of propDefs) {
+      if (!name.startsWith(FONT_PREFIX) || name.length <= FONT_PREFIX.length || name.includes('--')) continue
+      const key = name.slice(FONT_PREFIX.length)
+      if (NOT_A_FAMILY_KEY.test(key)) continue
+      const def = defs.filter((d) => isThemeBlock(d.segments)).at(-1)
+      const stack = def && !def.interpolated ? fontStack(def.value) : null
+      if (stack?.known && !(stack.items.length === 1 && /^[a-z-]+$/i.test(def.value.trim()) && FONT_KEYWORDS.has(stack.items[0].name?.toLowerCase()))) declared.push({ kind: 'fontFamily', name: key, prop: name, stack, file: def.file, line: def.line })
     }
     // the names some definition other than a bridge's own in @theme refers to (`--brand:
     // var(--ocean)`). A bridge's other @theme definitions are left out too: shadcn's Tailwind 4
@@ -87,7 +105,7 @@ export const TAILWIND_THEME = Object.freeze({
       for (const ref of varRefNames(String(def.value))) referencedApartFromBridges.add(ref)
     }
     // #537 — learned engine only: Tailwind 4's default theme, on each namespace not reset
-    if (defaults && importsTailwindTheme(loaded) && !loaded?.get('tailwind-config')?.outcome) declared.push(...theme4Defaults(loaded, propDefs))
+    if (defaults && importsTailwindTheme(loaded) && !loaded?.get('tailwind-config')?.outcome) declared.push(...theme4Defaults(loaded, propDefs, pxOf))
     return { declared, modes: [], notes: [], outcome: { referencedApartFromBridges } }
   },
 })
@@ -112,7 +130,7 @@ function importsTailwindTheme(loaded) {
  *      means: no default spacing is declared;
  *    - `--text-<name>` in `@theme` is that size's own value (`source: 'tailwind-theme'`), in place
  *      of the default's. (A `--color-<name>` is a theme colour already, read above.) */
-function theme4Defaults(loaded, propDefs) {
+function theme4Defaults(loaded, propDefs, pxOf) {
   const css = loaded.get('css-custom-properties')
   const resets = new Set()
   for (const n of css?.notes ?? []) {
@@ -130,7 +148,7 @@ function theme4Defaults(loaded, propDefs) {
   for (const name of propDefs.keys()) {
     if (!name.startsWith(TEXT_PREFIX) || name.length <= TEXT_PREFIX.length || name.includes('--')) continue
     const def = inTheme(name).at(-1)
-    const px = def && !def.interpolated ? toPx(def.value) : null
+    const px = def && !def.interpolated && wholeVarRefName(def.value) == null ? pxOf(name, def.value) : null
     const key = name.slice(TEXT_PREFIX.length)
     if (px != null) ownSizes.set(key, { kind: 'fontSize', name: key, px, source: 'tailwind-theme', file: def.file, line: def.line })
   }
@@ -149,13 +167,22 @@ function theme4Defaults(loaded, propDefs) {
 
 /** Issue #537 — the custom-property prefix of a Tailwind 4 type size (`--text-sm`). */
 const TEXT_PREFIX = 'text-'
+/** Issue #3: the custom-property prefix of a Tailwind 4 font family (`--font-inter`). */
+const FONT_PREFIX = 'font-'
+/** Issue #3: whether a definition (its `segments`) makes the custom property `name` a type size: a
+ *  `--text-<key>` of a top-level `@theme`, not a part of one (`--text-sm--line-height`). */
+export const isThemeTextSize = (name, segments) => name.startsWith(TEXT_PREFIX) && name.length > TEXT_PREFIX.length && !name.includes('--') && isThemeBlock(segments ?? [])
+/** What a `--font-…` name says when it holds another font property than the family (`--font-weight-bold`,
+ *  `--font-feature-settings`, `--font-heading-weight`), and the keywords of those properties. */
+const NOT_A_FAMILY_KEY = /^(?:weight|size)(?:-|$)|(?:^|-)(?:weight|size|style|variant|stretch|width|smoothing|kerning|synthesis|features?|settings|sizing|spacing|line-height|leading|tracking)$/
+const FONT_KEYWORDS = new Set(['normal', 'bold', 'bolder', 'lighter', 'italic', 'oblique', 'small-caps', 'none', 'auto', 'antialiased', 'condensed', 'expanded', 'thin', 'light', 'regular', 'medium', 'semibold', 'black', 'swap', 'optional', 'block'])
 /** Issue #754 — whether a top-level `@theme` sets the type size `name` to a value dna does not read
- *  (`--text-sm: var(--fs-sm)`, `calc()`, `clamp()`; the last definition, as Tailwind reads it).
- *  `propDefs`: `definitionsByName`. core/model.mjs asks it of every default size, whichever source
- *  declares the defaults (this one, or a JS config loaded through `@config`). */
-export function themeSizeUnread(propDefs, name) {
+ *  (`--text-sm: var(--fs-sm)`, `clamp()`; the last definition, as Tailwind reads it).
+ *  `propDefs`: `definitionsByName`; `pxOf`: its `declaredLengthReader`. core/model.mjs asks it of every
+ *  default size, whichever source declares the defaults (this one, or a JS config loaded through `@config`). */
+export function themeSizeUnread(propDefs, name, pxOf = declaredLengthReader(propDefs)) {
   const def = (propDefs.get(TEXT_PREFIX + name) ?? []).filter((d) => isThemeBlock(d.segments)).at(-1)
-  return !!def && (def.interpolated || toPx(def.value) == null)
+  return !!def && (def.interpolated || wholeVarRefName(def.value) != null || pxOf(TEXT_PREFIX + name, def.value) == null)
 }
 /** Issue #663 — the Tailwind 4 theme namespaces of the lengths read as declared steps. */
 const THEME_LENGTHS = Object.freeze([{ prefix: TEXT_PREFIX, kind: 'fontSize' }, { prefix: 'radius-', kind: 'radius' }])

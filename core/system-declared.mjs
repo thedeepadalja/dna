@@ -29,6 +29,8 @@
  */
 import { CSS_KEYWORDS, toPx } from './model.mjs'
 import { isColorForm, stripCssComments } from './color-forms.mjs'
+import { wholeVarRefName } from './custom-props.mjs'
+import { isThemeTextSize } from './source-tailwind-theme.mjs'
 import { routeLengthByName } from './token-axes.mjs'
 import { fontKey, primaryFamily } from './fonts.mjs'
 import { closedLevel, isFrameworkDefault, recordedGrid } from './closed-axes.mjs' // #721
@@ -83,8 +85,10 @@ export function declaredSystem(model, cfg) {
   for (const [n, v] of KEYWORD_COLOURS) if (CSS_KEYWORDS.includes(n)) colorValues.push({ value: v, origin: 'keyword' })
 
   // custom properties of the token sources: every definition (every mode) is declared
+  const elsewhere = new Set()
   for (const [n, defs] of model.propDefinitions ?? []) {
     name(n, 'source')
+    const textSize = defs.some((d) => isThemeTextSize(n, d.segments)) // #3: a type size, wherever it is set again
     for (const d of defs) {
       if (d.interpolated) continue
       const v = stripCssComments(String(d.value), { remove: true }).trim()
@@ -95,8 +99,17 @@ export function declaredSystem(model, cfg) {
       // near-miss target nor a grid step (`guessed`) — a guess may legalise a value, never accuse
       // its neighbour
       const px = toPx(v)
-      const axis = routeLengthByName(n)
-      if (px != null) length(axis ?? 'spacing', px, 'source', undefined, { guessed: !axis, at: atOf(d.file, d.line) })
+      if (px != null) { const axis = routeLengthByName(n); length(axis ?? 'spacing', px, 'source', undefined, { guessed: !axis, at: atOf(d.file, d.line) }); if (textSize) length('type', px, 'source', undefined, { guessed: true, at: atOf(d.file, d.line) }); continue }
+      // #3: a constant `calc()`, and a `var()` that leads to a length. The size of a `@theme` `--text-<key>`
+      // is a type size. What only a `var()` holds, and what a value is where a property it is computed
+      // from has another one (`.compact { --radius: 4px }`), is declared too, and never what a near value "meant"
+      const computed = model.declaredLength?.(n, v)
+      const axis = routeLengthByName(n) ?? (textSize ? 'type' : null)
+      if (computed != null) length(axis ?? 'spacing', computed, 'source', undefined, { guessed: !axis || wholeVarRefName(v) != null || (textSize && !isThemeTextSize(n, d.segments)), at: atOf(d.file, d.line) })
+      for (const other of model.declaredLength?.elsewhere(n, v) ?? []) {
+        const key = `${axis} ${other}`
+        if (!elsewhere.has(key)) { elsewhere.add(key); length(axis ?? 'spacing', other, 'source', undefined, { guessed: true, at: atOf(d.file, d.line) }) }
+      }
     }
   }
   for (const [, p] of model.fontProps ?? []) family(p.stack, 'source', atOf(p.file, p.line))
@@ -121,6 +134,7 @@ export function declaredSystem(model, cfg) {
   // no near-miss target, no grid step; usage may still make it a convention)
   for (const [kind, byName] of model.permittedValues ?? []) if (!closed(kind)) for (const [, rec] of byName) if (rec.px != null) length(kind, rec.px, 'default', undefined, { permitted: true })
   for (const s of model.themeFontStacks ?? []) { name(s.key, 'source'); family(s.stack, 'source', atOf(model.tokenConfig?.file)) }
+  for (const f of model.theme4Fonts ?? []) name(f.name, 'source') // #3 (the family: `model.fontProps`, above)
   for (const [n, px] of model.declaredFontTokens ?? []) { name(n, 'source'); length('fontSize', px, 'source') }
   // a step adopted with `dna allow spacing` is an exception kept off the grid (off-grid-spacing's
   // own fix: "to keep it: dna allow spacing 14"), folded into the identity's `spacingScale` too:

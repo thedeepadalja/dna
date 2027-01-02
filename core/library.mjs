@@ -31,6 +31,8 @@
  *     LIBRARY_MAX_DEPTH folders below its dir), `unrecognised-export` (exported,
  *     capitalised, not a shape above — with the node kind), `unexpanded-star-export`
  *     (`export * from 'pkg'`, or a relative one with no library file to follow),
+ *     `not-a-component` (#3: a capitalised value built by a call that never returns a component:
+ *     a schema, a context, a store, class variants, a theme; `NON_COMPONENT_CALLS`),
  *     `star-export-cycle` (a relative `export *` chain that leads back to itself; followed
  *     once). Types (`interface`, `type`, `export type {…}`) are not value bindings and are
  *     not counted.
@@ -48,6 +50,25 @@ export const LIBRARY_MAX_DEPTH = 3
 const LIBRARY_FILE = /\.[jt]sx?$/
 const SKIPPED_DIR = (name) => name.startsWith('.') || name === 'node_modules' || name === 'dist' || name === 'build'
 const RESOLVE_EXTS = ['.tsx', '.ts', '.jsx', '.js']
+/** Issue #3: the calls whose result is never a component, by the package the file imports them from.
+ *  `SCHEMA_PACKAGES`: everything called on, or imported from, a schema library (`z.object(…)`,
+ *  `type({…})`). `NON_COMPONENT_CALLS`: one function of the packages that are known for it. The same
+ *  name from anywhere else (the project, a workspace package, a package not listed) is never assumed
+ *  to be one: `createTheme('Body', 'p')` of your own may well return a component. */
+const SCHEMA_PACKAGES = new Set(['zod', 'yup', 'valibot', 'arktype', 'superstruct'])
+const VARIANTS = 'a class-variant function'
+const NON_COMPONENT_CALLS = new Map([
+  ['createContext', { what: 'a context', from: new Set(['react', 'preact', 'solid-js', 'use-context-selector']) }],
+  ['createStore', { what: 'a store', from: new Set(['zustand', 'redux', '@reduxjs/toolkit', 'jotai', 'solid-js', 'effector', '@xstate/store', 'tinybase']) }],
+  ['cva', { what: VARIANTS, from: new Set(['class-variance-authority', 'cva']) }],
+  ['tv', { what: VARIANTS, from: new Set(['tailwind-variants']) }],
+  ['createTheme', { what: 'a theme', from: new Set(['@mui/material', '@mui/system', '@mui/styles', '@mantine/core', '@vanilla-extract/css', '@shopify/restyle', '@rneui/themed']) }],
+])
+/** The package a module specifier names (`zod/v4` → `zod`, `@mui/material/styles` → `@mui/material`). */
+const packageOf = (spec) => spec.split('/').slice(0, spec.startsWith('@') ? 2 : 1).join('/')
+/** The skip reason of such an export: what it is is known, so it is no warning. */
+export const NOT_A_COMPONENT = 'not-a-component'
+
 /** Skip reasons that concern a whole file (the rest concern one export of a file). */
 export const FILE_SKIP_REASONS = new Set(['parse-error', 'error', 'too-deep', 'symlink-cycle', 'broken-symlink'])
 
@@ -303,11 +324,48 @@ function analyseFile(abs, rel) {
     }
   }
 
-  // What an expression's value is: a component shape, a re-export, or neither (`{ unrecognised }`).
+  // #3: what a call that never returns a component makes (`NON_COMPONENT_CALLS`), or null. The call is
+  // followed to the name it starts from: `z.object({…}).strict()` to `z`, `createStore()(fn)` to
+  // `createStore`, and `Base.extend({…})` through this file's own `const Base = z.object({…})`.
+  const schemaOf = new Map() // a local name → the schema (or null) a method called on it gives
+  const nonComponent = (call) => {
+    const through = []
+    const result = startOf(call, through)
+    for (const name of through) schemaOf.set(name, result?.schema ? result : null)
+    // a method of a schema gives a schema; what a store's or a context's gives is not known
+    return through.length && !result?.schema ? null : result
+  }
+  const startOf = (call, through) => {
+    for (let e = call, member = null; ;) {
+      e = unwrapExpression(e)
+      if (ts.isCallExpression(e)) { e = e.expression; member = null; continue }
+      if (ts.isPropertyAccessExpression(e)) { member = e.name.text; e = e.expression; continue }
+      if (!ts.isIdentifier(e)) return null
+      const local = locals.get(e.text)
+      if (local) {
+        if (member && schemaOf.has(e.text)) return schemaOf.get(e.text)
+        const init = local.kind === 'var' && local.node.initializer ? unwrapExpression(local.node.initializer) : null
+        if (!member || !init || !ts.isCallExpression(init) || through.includes(e.text)) return null
+        through.push(e.text)
+        e = init
+        continue
+      }
+      const imp = imports.get(e.text)
+      if (!imp) return null
+      const from = packageOf(imp.module)
+      if (SCHEMA_PACKAGES.has(from)) return { schema: true, what: `a schema built with ${imp.module}` }
+      const name = imp.imported === 'default' || imp.imported === '*' ? member : member ? null : imp.imported
+      const known = NON_COMPONENT_CALLS.get(name)
+      return known?.from.has(from) ? { what: `${known.what} made with ${name} from ${imp.module}` } : null
+    }
+  }
+
+  // What an expression's value is: a component shape, a re-export, a known other thing
+  // (`{ nonComponent }`, #3), or none of these (`{ unrecognised }`).
   const classify = (expr, seen = new Set()) => {
     const e = unwrapExpression(expr)
     if (ts.isArrowFunction(e) || ts.isFunctionExpression(e)) return { shape: { type: 'fn', node: e }, props: propsOf(e) }
-    if (ts.isCallExpression(e)) return { shape: { type: 'call', node: e }, props: [] }
+    if (ts.isCallExpression(e)) { const other = nonComponent(e); return other ? { nonComponent: other.what } : { shape: { type: 'call', node: e }, props: [] } }
     if (ts.isClassExpression(e)) { const c = classShape(e); return c ? { shape: c, props: [] } : { unrecognised: kindName(e) } }
     if (ts.isIdentifier(e)) return lookup(e.text, seen)
     if (ts.isPropertyAccessExpression(e)) {
@@ -352,13 +410,14 @@ function analyseFile(abs, rel) {
   const stars = []
   const skips = []
   const listedByShape = new Map() // shape node → Set of names already listed for it
-  const skip = (name, reason, detail) => { skips.push({ file: rel, reason, detail, ...(name ? { name } : {}) }); if (name) table.set(name, { skipped: true }) }
+  const skip = (name, reason, detail) => { skips.push({ file: rel, reason, detail, ...(name ? { name } : {}) }); if (name) table.set(name, { skipped: reason }) }
   const unrecognised = (name, what) => skip(name, 'unrecognised-export', `${name} — exported and capitalised, but not a component shape dna reads (${what}); not listed`)
 
   // One exported binding: `listName` is what the inventory calls it, `exportName` the
   // name other modules import (`default` for a default export).
   const addBinding = (exportName, listName, resolved, positions) => {
     if (resolved.type) { table.set(exportName, { type: true }); return }
+    if (resolved.nonComponent) { if (table.get(listName)?.skipped !== NOT_A_COMPONENT) skip(listName, NOT_A_COMPONENT, `${listName}: ${resolved.nonComponent}, not a component; not listed`); if (exportName !== listName) table.set(exportName, { skipped: NOT_A_COMPONENT }); return }
     if (resolved.unrecognised) { unrecognised(listName, resolved.unrecognised); return }
     if (resolved.shape) {
       const node = resolved.shape.node
@@ -542,11 +601,12 @@ export function readLibrary(root, dirs) {
       if (s.listed || s.folded) return { entry: s.listed ?? s.folded }
       const pr = own.pending.result
       if (pr?.type) return { type: true }
-      if (pr?.skipped || pr === null) return { skipped: a.rel }
+      if (pr?.skipped) return { skipped: a.rel, reason: pr.reason }
+      if (pr === null) return { skipped: a.rel }
       return null
     }
     if (own?.type) return { type: true }
-    if (own) return { skipped: a.rel } // a binding the skip report already names
+    if (own) return { skipped: a.rel, reason: own.skipped } // a binding the skip report already names
     if (name === 'default') return null // `export *` never re-exports a default
     for (const star of a.stars) {
       const at = locate(abs, star.spec)
@@ -578,7 +638,8 @@ export function readLibrary(root, dirs) {
     if (r?.entry && r.entry.name === p.name) { alsoExportedFrom(r.entry, rel); out = { folded: r.entry } } // listed where it lives
     else if (r?.type) out = { dropped: true } // a type re-exported without `type`: not a value binding
     else if (r?.skipped) {
-      laterSkips.push({ file: rel, reason: 'unrecognised-export', detail: `${p.name} — re-exports "${imported}" from "${spec}" (${r.skipped}), which is not listed either (see its skip); not listed`, name: p.name })
+      const known = r.reason === NOT_A_COMPONENT // #3
+      laterSkips.push({ file: rel, reason: known ? NOT_A_COMPONENT : 'unrecognised-export', detail: `${p.name} — re-exports "${imported}" from "${spec}" (${r.skipped}), which is ${known ? 'not a component' : 'not listed either'} (see its skip); not listed`, name: p.name })
       out = { dropped: true }
     } else if (r === null) {
       laterSkips.push({ file: rel, reason: 'unrecognised-export', detail: `${p.name} — re-exports "${imported}" from "${spec}", which does not export it as a value; not listed`, name: p.name })
