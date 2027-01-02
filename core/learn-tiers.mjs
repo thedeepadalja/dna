@@ -382,7 +382,7 @@ function makeRecordedOf(recorded, groups) {
  *   - a suspect names the nearest declared OR convention value within the near-miss distance
  *     (`near`, its `tier` saying which), the declared one on a tie; none: no `near`;
  *   - #702 — when `near` is a convention and a declared value is also within the distance (the
- *     same own-theme filter, rule 2), that declared value is `nearDeclared: { value, distance, unit }`
+ *     own theme's first, rule 2, else another theme's, #4), that declared value is `nearDeclared: { value, distance, unit }`
  *     (core/judge.mjs `frequentUse`: the declared value that kept a frequent value out of the tier);
  *   - #588 rule 1 — a convention is a near-miss target only when it is used AT LEAST as often as
  *     the value judged (its uses in the counts the tiers were made from; a tie counts). A
@@ -449,7 +449,9 @@ function makeVerdictOf(groups, values, declaredBy, nearAll, thresholds) {
     const c = nearConvention(kind, r, value, counts.uses)
     const best = d && (!c || d.distance <= c.distance) ? { value: d.value, distance: d.distance, unit: d.unit, tier: 'declared' } : c ? { ...c, tier: 'convention' } : null
     // #702 — a nearer convention is `near`; the declared target in range is still named (#643's hold)
-    const nearDeclared = d && best?.tier === 'convention' ? { nearDeclared: { value: d.value, distance: d.distance, unit: d.unit } } : {}
+    // #4: or, when only other themes declare one (rule 2), theirs: it kept the value out of the tier as well
+    const inRange = d ?? all[0]
+    const nearDeclared = inRange && best?.tier === 'convention' ? { nearDeclared: { value: inRange.value, distance: inRange.distance, unit: inRange.unit } } : {}
     if (best) return { tier: 'suspect', near: best, ...nearDeclared, ...counts }
     // every declared target is another theme's (rule 2): the nearest is named, not meant
     const o = all[0]

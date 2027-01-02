@@ -4,6 +4,14 @@ Dates are npm publish dates (UTC) for `@calibrate-ds/dna`. A version marked `not
 
 ## Unreleased
 
+**Small layout corrections and house values no longer block (#4)**
+- **Learned engine only.** The old engine reports exactly what it did. Nothing becomes legal: each of these is still an `off-system-near-miss` finding, as a warning where it was an error.
+- **Optical nudges.** Spacing under 1px, or of 1.5px (`mt-[0.5px]`, `mr-[-1.5px]`), is a warning with `blockPolicy: "optical-nudge"`. Type sizes, radii and longer spacing (`p-[13.5px]`) still block.
+- **Margin and padding that cancel each other out.** `-mr-[7px] pr-[7px]` in one class string is a warning with `blockPolicy: "self-canceling"`. One of them alone, or beside another length, side or variant, still blocks.
+- **Values used often.** A value recorded at least 7 times in at least 3 files still blocked when its declared neighbour belonged to another theme's file and a convention was nearer. It is held now, as the others are.
+- **Unchanged.** A value used once still blocks, and so does a new value repeated across many files in one change. `"block": "all"` and an axis closed at `error` (`learn.closed`) block every case.
+- **Tests.** `check:false-block-reduction` (new).
+
 **Tailwind 4 theme fonts and `calc()` lengths are read, and schemas, contexts and stores are no longer components (#3)**
 - **Affected versions.** 0.2.46 and earlier. On a new shadcn project with Tailwind 4, `dna start` printed `⚠ unclassified-value` for `--font-sans` and for each `--radius-*: calc(var(--radius) - 4px)`. `dna inventory` listed `export const UserSchema = z.object({…})` as a component.
 - **Theme fonts.** `--font-<key>` in a top-level `@theme` is a declared font. Names and values of other font properties (`--font-feature-settings`, `--font-bold: bold`) are not.
